@@ -29,7 +29,7 @@
           <span>🏎️</span> Minha Garagem (<span id="garage-count-hero">0</span>)
         </button>
         <button id="btn-open-admin-hero" class="btn-header-admin">
-          <span>📦</span> Painel Admin (Inventário)
+          <span>📦</span> Painel Admin (Inventário &amp; Pedidos)
         </button>
         <div class="header-tag">OFICINA INTERATIVA // POINT &amp; CLICK</div>
       </nav>
@@ -429,7 +429,7 @@
     </div>
   </section>
 
-  <!-- ================= TELA 5: ABA DE ADMIN (INVENTÁRIO DE PEÇAS) ================= -->
+  <!-- ================= TELA 5: ABA DE ADMIN (INVENTÁRIO DE PEÇAS + PEDIDOS / CHAMADOS) ================= -->
   <section id="admin-screen" class="screen">
     <header class="workshop-topbar">
       <div class="topbar-left">
@@ -443,8 +443,21 @@
           <span>🏎️</span> Minha Garagem
         </button>
         <div class="current-bike-title">
-          <span class="shop-tag">ADMINISTRAÇÃO &amp; CATÁLOGO</span>
-          <h2>INVENTÁRIO DE PEÇAS CADASTRADAS</h2>
+          <span class="shop-tag" id="admin-header-tag">PAINEL ADMINISTRATIVO // VELOCUSTOM</span>
+          <h2 id="admin-header-title">GESTÃO DE INVENTÁRIO &amp; PEDIDOS</h2>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <!-- Seletor de Abas dentro do Acesso de Admin -->
+        <div class="admin-nav-tabs">
+          <button id="btn-admin-tab-inventory" class="admin-nav-tab active">
+            <span>📦</span> Inventário de Peças
+          </button>
+          <button id="btn-admin-tab-orders" class="admin-nav-tab">
+            <span>📋</span> Pedidos &amp; Vendas (Chamados)
+            <span id="admin-open-orders-badge" class="admin-tab-badge">0</span>
+          </button>
         </div>
       </div>
 
@@ -455,7 +468,8 @@
       </div>
     </header>
 
-    <div class="admin-layout">
+    <!-- SUB-ABA 1 DO ADMIN: INVENTÁRIO DE PEÇAS -->
+    <div id="admin-pane-inventory" class="admin-layout">
       <div class="admin-toolbar">
         <div class="admin-kpi-cards" id="admin-kpi-container"></div>
 
@@ -475,6 +489,39 @@
             <span>🔍</span>
             <h3>Selecione uma peça do inventário</h3>
             <p>Clique em qualquer peça ao lado ou no botão <strong>"Ver Especificações"</strong> para inspecionar a ficha técnica completa.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- SUB-ABA 2 DO ADMIN: PEDIDOS, FATURAMENTO (QUANTO VENDEU) E CHAMADOS -->
+    <div id="admin-pane-orders" class="admin-layout hidden">
+      <div class="admin-toolbar">
+        <!-- KPIs de Vendas e Chamados (Quanto Vendeu, Receita Concluída, Chamados Abertos, Encerrados) -->
+        <div class="admin-kpi-cards" id="admin-orders-kpi-container"></div>
+
+        <div class="admin-filters-bar">
+          <div class="admin-category-pills" id="admin-order-status-filters">
+            <button class="admin-cat-btn active" data-order-filter="all">Todos os Chamados</button>
+            <button class="admin-cat-btn" data-order-filter="aberto">🟡 Chamados em Aberto (Fila)</button>
+            <button class="admin-cat-btn" data-order-filter="feito">🟢 Concluídos / Feitos (Encerrados)</button>
+          </div>
+          <div class="admin-search-wrap">
+            <input type="text" id="admin-order-search-input" placeholder="Buscar chamado (#OS), cliente ou modelo..." />
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-content-split">
+        <!-- Lista de Pedidos / Chamados -->
+        <div class="admin-orders-list" id="admin-orders-list"></div>
+
+        <!-- Painel Lateral de Detalhes do Chamado / Ordem de Serviço -->
+        <aside class="admin-spec-drawer" id="admin-order-drawer">
+          <div class="spec-empty-state">
+            <span>📋</span>
+            <h3>Selecione um Chamado / Pedido</h3>
+            <p>Clique em qualquer chamado ao lado para ver a Ordem de Serviço completa, as peças da montagem e encerrar o chamado marcando como <strong>Feito</strong>.</p>
           </div>
         </aside>
       </div>
@@ -576,20 +623,26 @@
       <div class="summary-body">
         <div class="summary-preview" id="summary-bike-preview"></div>
         <div class="summary-specs">
-          <label class="custom-bike-name-label">
-            <span>Dê um nome para sua Bike na Garagem:</span>
-            <input type="text" id="input-save-bike-name" placeholder="Ex: Minha Speed Vermelha Pro" />
-          </label>
+          <div class="form-row-2" style="margin-bottom: 0.75rem;">
+            <label class="custom-bike-name-label" style="margin-bottom: 0;">
+              <span>Dê um nome para sua Bike na Garagem:</span>
+              <input type="text" id="input-save-bike-name" placeholder="Ex: Minha Speed Vermelha Pro" />
+            </label>
+            <label class="custom-bike-name-label" style="margin-bottom: 0;">
+              <span>Nome do Cliente (p/ Chamado de Pedido):</span>
+              <input type="text" id="input-order-customer-name" placeholder="Ex: Erik Souza" value="Cliente VeloCustom" />
+            </label>
+          </div>
 
           <h3>Ficha Técnica Selecionada</h3>
           <ul id="summary-parts-list" class="summary-parts-list"></ul>
           <div class="summary-total-row">
-            <span>Total Estimado:</span>
+            <span>Total Estimado do Pedido:</span>
             <strong id="summary-total-price">R$ 0</strong>
           </div>
           <div class="summary-actions">
             <button id="btn-keep-editing" class="btn-control-secondary">← Continuar Editando</button>
-            <button id="btn-confirm-order" class="btn-finish-gta">🏎️ Salvar &amp; Ver na Garagem</button>
+            <button id="btn-confirm-order" class="btn-finish-gta">🏎️ Salvar na Garagem &amp; Gerar Pedido</button>
           </div>
         </div>
       </div>

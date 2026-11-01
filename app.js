@@ -3,6 +3,7 @@
 // ============================================================================
 
 const STORAGE_GARAGE_KEY = 'velocustom_saved_garage_v1';
+const STORAGE_ORDERS_KEY = 'velocustom_orders_v1';
 
 const COLOR_PALETTE = [
   { id: 'crimson', name: 'Vermelho Metálico', hex: '#ef4444', dark: '#991b1b' },
@@ -857,10 +858,15 @@ const state = {
   garage: [],
   selectedGarageBikeId: null,
   garageSpecFlipped: false,
-  // Estado do Admin / Inventário
+  // Estado do Admin / Inventário & Pedidos (Chamados)
+  adminActiveTab: 'inventory', // 'inventory' | 'orders'
   adminCategoryFilter: 'all',
   adminSearchQuery: '',
-  adminSelectedSku: 'VC-FRM-001'
+  adminSelectedSku: 'VC-FRM-001',
+  orders: [],
+  adminOrderStatusFilter: 'all', // 'all' | 'aberto' | 'feito'
+  adminOrderSearchQuery: '',
+  selectedOrderId: null
 };
 
 // ============================================================================
@@ -2215,12 +2221,31 @@ function renderGarageBikeSpecifications() {
     <div style="display: flex; flex-direction: column; gap: 0.65rem;">
       ${partsSpecHtml}
     </div>
+
+    <button id="btn-order-from-garage" class="btn-finish-gta" style="width: 100%; margin-top: 0.5rem;">
+      🛒 Enviar Pedido desta Bike (Abrir Chamado no Admin) →
+    </button>
   `;
 
   document.getElementById('btn-flip-garage-spec').addEventListener('click', () => {
     state.garageSpecFlipped = !state.garageSpecFlipped;
     playSfx('rotate');
     renderGarageBikeSpecifications();
+  });
+
+  document.getElementById('btn-order-from-garage').addEventListener('click', () => {
+    createOrderTicket({
+      customerName: 'Cliente Garagem VeloCustom',
+      bikeName: entry.name,
+      bikeType: entry.bikeType,
+      typeTitle: entry.typeTitle,
+      modelName: entry.modelName,
+      weight: metrics.weight,
+      price: metrics.price,
+      build: entry.build
+    });
+    playSfx('install');
+    openAdminScreen('orders');
   });
 }
 
@@ -2444,6 +2469,439 @@ function renderAdminSpecDrawer(allItems) {
 }
 
 // ============================================================================
+// ABA DE ADMIN: PEDIDOS, FATURAMENTO (QUANTO VENDEU) & CHAMADOS (FEITO = ENCERRADO)
+// ============================================================================
+function loadOrdersFromStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_ORDERS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        state.orders = parsed;
+      }
+    }
+  } catch (_) {
+    state.orders = [];
+  }
+
+  if (state.orders.length === 0) {
+    const roadModel = BIKE_TYPE_PRESETS.estrada.models[1]; // Mais Leve
+    const roadMetrics = calculateBuildMetrics('estrada', roadModel.build);
+
+    const gravelModel = BIKE_TYPE_PRESETS.gravel.models[0]; // Meio Termo
+    const gravelMetrics = calculateBuildMetrics('gravel', gravelModel.build);
+
+    const urbanModel = BIKE_TYPE_PRESETS.trabalho.models[3]; // Mais Confortável
+    const urbanMetrics = calculateBuildMetrics('trabalho', urbanModel.build);
+
+    const roadDoneModel = BIKE_TYPE_PRESETS.estrada.models[0];
+    const roadDoneMetrics = calculateBuildMetrics('estrada', roadDoneModel.build);
+
+    state.orders = [
+      {
+        id: 'OS-1044',
+        customerName: 'Lucas Mendonça',
+        bikeName: 'Speed Superleggera Carbon Pro',
+        bikeType: 'estrada',
+        typeTitle: 'BIKE DE ESTRADA',
+        modelName: roadModel.name,
+        weight: roadMetrics.weight,
+        price: roadMetrics.price,
+        status: 'aberto',
+        createdAt: 'Hoje, 15:40',
+        closedAt: null,
+        build: JSON.parse(JSON.stringify(roadModel.build))
+      },
+      {
+        id: 'OS-1043',
+        customerName: 'Mariana Ribeiro',
+        bikeName: 'Gravel Terra Explorer 45c',
+        bikeType: 'gravel',
+        typeTitle: 'GRAVEL',
+        modelName: gravelModel.name,
+        weight: gravelMetrics.weight,
+        price: gravelMetrics.price,
+        status: 'aberto',
+        createdAt: 'Hoje, 13:15',
+        closedAt: null,
+        build: JSON.parse(JSON.stringify(gravelModel.build))
+      },
+      {
+        id: 'OS-1042',
+        customerName: 'Rafael Costa',
+        bikeName: 'Commuter Executive Brooks',
+        bikeType: 'trabalho',
+        typeTitle: 'BIKE P/ IR PRO TRABALHO',
+        modelName: urbanModel.name,
+        weight: urbanMetrics.weight,
+        price: urbanMetrics.price,
+        status: 'aberto',
+        createdAt: 'Ontem, 18:20',
+        closedAt: null,
+        build: JSON.parse(JSON.stringify(urbanModel.build))
+      },
+      {
+        id: 'OS-1041',
+        customerName: 'Fernanda Alves',
+        bikeName: 'Speed All-Rounder Red #01',
+        bikeType: 'estrada',
+        typeTitle: 'BIKE DE ESTRADA',
+        modelName: roadDoneModel.name,
+        weight: roadDoneMetrics.weight,
+        price: roadDoneMetrics.price,
+        status: 'feito',
+        createdAt: 'Ontem, 10:05',
+        closedAt: 'Ontem, 17:45',
+        build: JSON.parse(JSON.stringify(roadDoneModel.build))
+      }
+    ];
+    saveOrdersToStorage();
+  }
+
+  if (!state.selectedOrderId && state.orders.length > 0) {
+    state.selectedOrderId = state.orders[0].id;
+  }
+
+  updateAdminOrdersBadge();
+}
+
+function saveOrdersToStorage() {
+  try {
+    localStorage.setItem(STORAGE_ORDERS_KEY, JSON.stringify(state.orders));
+  } catch (_) {
+    // Ignorar erro de quota
+  }
+  updateAdminOrdersBadge();
+}
+
+function updateAdminOrdersBadge() {
+  const openCount = state.orders.filter((o) => o.status === 'aberto').length;
+  const badge = document.getElementById('admin-open-orders-badge');
+  if (badge) {
+    badge.textContent = openCount;
+  }
+}
+
+function createOrderTicket({ customerName, bikeName, bikeType, typeTitle, modelName, weight, price, build }) {
+  const nextNumber = 1041 + state.orders.length + 1;
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+
+  const newOrder = {
+    id: `OS-${nextNumber}`,
+    customerName: customerName || 'Cliente VeloCustom',
+    bikeName: bikeName || `${typeTitle} Custom`,
+    bikeType,
+    typeTitle,
+    modelName,
+    weight,
+    price,
+    status: 'aberto',
+    createdAt: dateStr,
+    closedAt: null,
+    build: JSON.parse(JSON.stringify(build))
+  };
+
+  state.orders.unshift(newOrder);
+  state.selectedOrderId = newOrder.id;
+  saveOrdersToStorage();
+  return newOrder;
+}
+
+function markOrderAsDone(orderId) {
+  const order = state.orders.find((o) => o.id === orderId);
+  if (!order || order.status === 'feito') return;
+
+  const now = new Date();
+  order.status = 'feito';
+  order.closedAt = now.toLocaleDateString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+
+  state.selectedOrderId = order.id;
+  saveOrdersToStorage();
+  playSfx('install');
+  renderAdminOrders();
+}
+
+function switchAdminTab(tabName) {
+  state.adminActiveTab = tabName === 'orders' ? 'orders' : 'inventory';
+
+  const tabInvBtn = document.getElementById('btn-admin-tab-inventory');
+  const tabOrdBtn = document.getElementById('btn-admin-tab-orders');
+  const paneInv = document.getElementById('admin-pane-inventory');
+  const paneOrd = document.getElementById('admin-pane-orders');
+  const headerTitle = document.getElementById('admin-header-title');
+  const btnNewPart = document.getElementById('btn-open-new-part-modal');
+
+  const isOrders = state.adminActiveTab === 'orders';
+  tabInvBtn.classList.toggle('active', !isOrders);
+  tabOrdBtn.classList.toggle('active', isOrders);
+  paneInv.classList.toggle('hidden', isOrders);
+  paneOrd.classList.toggle('hidden', !isOrders);
+
+  if (headerTitle) {
+    headerTitle.textContent = isOrders
+      ? 'CENTRAL DE PEDIDOS, VENDAS & CHAMADOS'
+      : 'INVENTÁRIO DE PEÇAS CADASTRADAS';
+  }
+
+  if (btnNewPart) {
+    btnNewPart.style.display = isOrders ? 'none' : 'inline-flex';
+  }
+
+  if (isOrders) {
+    renderAdminOrders();
+  } else {
+    renderAdminInventory();
+  }
+}
+
+function renderAdminOrders() {
+  updateAdminOrdersBadge();
+
+  const totalOrders = state.orders.length;
+  const openOrders = state.orders.filter((o) => o.status === 'aberto');
+  const doneOrders = state.orders.filter((o) => o.status === 'feito');
+
+  const totalRevenueAll = state.orders.reduce((acc, o) => acc + (o.price || 0), 0);
+  const doneRevenue = doneOrders.reduce((acc, o) => acc + (o.price || 0), 0);
+  const avgTicket = Math.round(totalRevenueAll / Math.max(1, totalOrders));
+
+  const kpiContainer = document.getElementById('admin-orders-kpi-container');
+  kpiContainer.innerHTML = `
+    <div class="kpi-card" style="border-color: rgba(16, 185, 129, 0.4);">
+      <span>💰 Quanto Vendeu (Total de Pedidos)</span>
+      <strong style="color: var(--emerald);">${formatBRL(totalRevenueAll)}</strong>
+      <small style="font-size: 0.72rem; color: var(--text-muted);">${totalOrders} pedidos registrados • Ticket Médio: ${formatBRL(avgTicket)}</small>
+    </div>
+    <div class="kpi-card">
+      <span>✅ Faturamento Concluído (Feitos)</span>
+      <strong style="color: var(--cyan);">${formatBRL(doneRevenue)}</strong>
+      <small style="font-size: 0.72rem; color: var(--text-muted);">${doneOrders.length} chamados entregues e encerrados</small>
+    </div>
+    <div class="kpi-card" style="border-color: rgba(245, 158, 11, 0.4);">
+      <span>🟡 Chamados em Aberto (Fila)</span>
+      <strong style="color: var(--accent);">${openOrders.length} ${openOrders.length === 1 ? 'chamado' : 'chamados'}</strong>
+      <small style="font-size: 0.72rem; color: var(--text-muted);">Aguardando conclusão da oficina</small>
+    </div>
+    <div class="kpi-card">
+      <span>🟢 Chamados Encerrados (Feito)</span>
+      <strong>${doneOrders.length} / ${totalOrders}</strong>
+      <small style="font-size: 0.72rem; color: var(--text-muted);">Taxa de conclusão: ${Math.round((doneOrders.length / Math.max(1, totalOrders)) * 100)}%</small>
+    </div>
+  `;
+
+  // Atualiza botões de filtro de status
+  document.querySelectorAll('#admin-order-status-filters [data-order-filter]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.orderFilter === state.adminOrderStatusFilter);
+  });
+
+  const query = state.adminOrderSearchQuery.trim().toLowerCase();
+  const filteredOrders = state.orders.filter((order) => {
+    const matchStatus =
+      state.adminOrderStatusFilter === 'all' || order.status === state.adminOrderStatusFilter;
+    const matchQuery =
+      !query ||
+      order.id.toLowerCase().includes(query) ||
+      order.customerName.toLowerCase().includes(query) ||
+      order.bikeName.toLowerCase().includes(query) ||
+      order.typeTitle.toLowerCase().includes(query);
+    return matchStatus && matchQuery;
+  });
+
+  const listEl = document.getElementById('admin-orders-list');
+  if (filteredOrders.length === 0) {
+    listEl.innerHTML = `
+      <div class="spec-empty-state" style="grid-column: 1 / -1; background: rgba(24,32,48,0.6); border-radius: 14px; padding: 2.5rem;">
+        <span>📋</span>
+        <h3>Nenhum chamado encontrado neste filtro</h3>
+        <p>Altere o filtro acima ou gere um novo pedido salvando uma bike na Oficina ou na Garagem.</p>
+      </div>
+    `;
+  } else {
+    if (!filteredOrders.some((o) => o.id === state.selectedOrderId)) {
+      state.selectedOrderId = filteredOrders[0].id;
+    }
+
+    listEl.innerHTML = filteredOrders
+      .map((order) => {
+        const isSelected = order.id === state.selectedOrderId;
+        const isDone = order.status === 'feito';
+        const svgHtml = buildBikeSVG(order.bikeType, order.build, { interactive: false });
+
+        return `
+          <article class="order-ticket-card ${isDone ? 'status-feito' : 'status-aberto'} ${isSelected ? 'selected' : ''}" data-order-id="${order.id}">
+            <div class="ticket-top-row">
+              <span class="ticket-id-pill">CHAMADO #${order.id}</span>
+              <span class="ticket-status-badge ${order.status}">
+                ${isDone ? '🟢 FEITO // ENCERRADO' : '🟡 CHAMADO ABERTO'}
+              </span>
+            </div>
+
+            <div class="ticket-customer-row">
+              <small>👤 Cliente: <strong style="color: var(--text-main);">${order.customerName}</strong> • Aberto: ${order.createdAt}</small>
+              <h4>${order.bikeName}</h4>
+              <small style="color: var(--cyan);">${order.typeTitle} • ${order.modelName}</small>
+            </div>
+
+            <div class="ticket-mini-preview">
+              ${svgHtml}
+            </div>
+
+            <div class="ticket-meta-row">
+              <span>Peso: <strong style="color: var(--text-main);">${order.weight} kg</strong></span>
+              <strong class="ticket-price">${formatBRL(order.price)}</strong>
+            </div>
+
+            <div class="ticket-actions-row">
+              ${
+                isDone
+                  ? `<div class="ticket-done-stamp">✓ PEDIDO ENCERRADO (${order.closedAt || 'Concluído'})</div>`
+                  : `<button class="btn-mark-done" data-done-order-id="${order.id}">
+                       ✓ Marcar como Feito (Encerrar Pedido)
+                     </button>`
+              }
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+  }
+
+  listEl.querySelectorAll('[data-order-id]').forEach((card) => {
+    card.addEventListener('click', (e) => {
+      if (e.target.closest('[data-done-order-id]')) return;
+      state.selectedOrderId = card.dataset.orderId;
+      playSfx('nav');
+      renderAdminOrders();
+    });
+  });
+
+  listEl.querySelectorAll('[data-done-order-id]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      markOrderAsDone(btn.dataset.doneOrderId);
+    });
+  });
+
+  renderAdminOrderDrawer();
+}
+
+function renderAdminOrderDrawer() {
+  const drawer = document.getElementById('admin-order-drawer');
+  const order = state.orders.find((o) => o.id === state.selectedOrderId) || state.orders[0];
+  if (!order) return;
+
+  const isDone = order.status === 'feito';
+  const svgPreview = buildBikeSVG(order.bikeType, order.build, { interactive: false });
+
+  const partsChecklistHtml = PART_CATEGORIES.map((cat) => {
+    const sel = order.build[cat.id];
+    const opt = getOptionData(cat.id, sel.option);
+    const colorObj = COLOR_PALETTE.find((c) => c.hex === sel.color);
+    const colorName = colorObj ? colorObj.name : sel.color;
+
+    return `
+      <div class="garage-spec-part-card">
+        <div class="gspc-top">
+          <span>${isDone ? '✅' : '🔧'} ${cat.icon} ${cat.name.toUpperCase()}</span>
+          <span>SKU: ${opt.sku}</span>
+        </div>
+        <strong class="gspc-title">${opt.brand} • ${opt.name}</strong>
+        <div class="gspc-meta">
+          <span>🎨 Cor: <strong style="color: var(--text-main);">${colorName}</strong></span>
+          <span>⚖️ ${opt.weightGrams}g</span>
+          <span>💰 <strong style="color: var(--emerald);">${opt.price === 0 ? 'Incluso' : formatBRL(opt.price)}</strong></span>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  drawer.innerHTML = `
+    <div class="spec-drawer-header">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem;">
+        <span class="ticket-id-pill">CHAMADO #${order.id}</span>
+        <span class="ticket-status-badge ${order.status}">
+          ${isDone ? '🟢 FEITO // PEDIDO ENCERRADO' : '🟡 CHAMADO EM ABERTO'}
+        </span>
+      </div>
+      <h3>${order.bikeName}</h3>
+      <p>Cliente: <strong style="color: var(--text-main);">${order.customerName}</strong> • Categoria: <strong>${order.typeTitle}</strong></p>
+    </div>
+
+    <div class="garage-card-visual" style="height: 185px;">
+      ${svgPreview}
+    </div>
+
+    <div class="spec-table">
+      <div class="spec-table-row">
+        <span>Status do Chamado</span>
+        <strong style="color: ${isDone ? 'var(--emerald)' : 'var(--accent)'};">
+          ${isDone ? 'FEITO (ENCERRADO)' : 'EM ABERTO (AGUARDANDO OFICINA)'}
+        </strong>
+      </div>
+      <div class="spec-table-row">
+        <span>Abertura do Chamado</span>
+        <strong>${order.createdAt}</strong>
+      </div>
+      ${
+        isDone
+          ? `<div class="spec-table-row">
+               <span>Encerrado em</span>
+               <strong style="color: var(--emerald);">${order.closedAt}</strong>
+             </div>`
+          : ''
+      }
+      <div class="spec-table-row">
+        <span>Modelo Base</span>
+        <strong>${order.modelName}</strong>
+      </div>
+      <div class="spec-table-row">
+        <span>Peso Total da Montagem</span>
+        <strong style="color: var(--cyan);">${order.weight} kg</strong>
+      </div>
+      <div class="spec-table-row">
+        <span>Valor da Venda</span>
+        <strong style="color: var(--emerald); font-size: 1.05rem;">${formatBRL(order.price)}</strong>
+      </div>
+    </div>
+
+    ${
+      isDone
+        ? `<div class="ticket-done-stamp" style="padding: 0.75rem; font-size: 0.84rem;">
+             ✅ CHAMADO CONCLUÍDO E PEDIDO ENCERRADO
+           </div>`
+        : `<button id="btn-drawer-mark-done" class="btn-mark-done" style="padding: 0.75rem; font-size: 0.9rem;">
+             ✓ MARCAR COMO FEITO E ENCERRAR PEDIDO
+           </button>`
+    }
+
+    <h4 style="font-family: var(--font-display); font-size: 0.82rem; letter-spacing: 1px; color: var(--accent); text-transform: uppercase; margin-top: 0.25rem;">
+      Checklist de Peças da Ordem de Serviço (7 Itens)
+    </h4>
+    <div style="display: flex; flex-direction: column; gap: 0.55rem;">
+      ${partsChecklistHtml}
+    </div>
+  `;
+
+  const drawerDoneBtn = document.getElementById('btn-drawer-mark-done');
+  if (drawerDoneBtn) {
+    drawerDoneBtn.addEventListener('click', () => {
+      markOrderAsDone(order.id);
+    });
+  }
+}
+
+// ============================================================================
 // CÂMERA: GIRO 180° + ZOOM COM SCROLL DO MOUSE + ARRASTAR (PAN)
 // ============================================================================
 function applyCameraTransform(instant = false) {
@@ -2583,10 +3041,12 @@ function openGarageScreen() {
   renderGarageScreen();
 }
 
-function openAdminScreen() {
+function openAdminScreen(defaultTab) {
   playSfx('nav');
   switchScreen('admin-screen');
-  renderAdminInventory();
+  const targetTab =
+    typeof defaultTab === 'string' ? defaultTab : state.adminActiveTab || 'inventory';
+  switchAdminTab(targetTab);
 }
 
 function selectBikeTypeAndEnterWorkshop(typeKey) {
@@ -2671,6 +3131,7 @@ function openSummaryModal() {
 // ============================================================================
 function init() {
   loadGarageFromStorage();
+  loadOrdersFromStorage();
 
   document.getElementById('hero-bike-preview').innerHTML = buildBikeSVG(
     'estrada',
@@ -2729,15 +3190,39 @@ function init() {
     enterEditModeForModel(state.presetModelIndex);
   });
 
-  // Botões para abrir o Painel Admin (Inventário)
-  document.getElementById('btn-open-admin-hero').addEventListener('click', openAdminScreen);
-  document.getElementById('btn-hero-inventory').addEventListener('click', openAdminScreen);
-  document.getElementById('btn-open-admin-workshop').addEventListener('click', openAdminScreen);
+  // Botões para abrir o Painel Admin (Inventário e Pedidos)
+  document.getElementById('btn-open-admin-hero').addEventListener('click', () => openAdminScreen());
+  document.getElementById('btn-hero-inventory').addEventListener('click', () => openAdminScreen('inventory'));
+  document.getElementById('btn-open-admin-workshop').addEventListener('click', () => openAdminScreen());
   document.getElementById('btn-admin-go-workshop').addEventListener('click', () => {
     switchScreen('workshop-screen');
     updatePresetModelUI();
     renderGTAMenu();
     renderWorkshopBike();
+  });
+
+  // Abas internas do Painel Admin (1. Inventário de Peças | 2. Pedidos & Vendas / Chamados)
+  document.getElementById('btn-admin-tab-inventory').addEventListener('click', () => {
+    playSfx('nav');
+    switchAdminTab('inventory');
+  });
+  document.getElementById('btn-admin-tab-orders').addEventListener('click', () => {
+    playSfx('nav');
+    switchAdminTab('orders');
+  });
+
+  // Filtros e Busca na Aba de Pedidos / Chamados do Admin
+  document.querySelectorAll('#admin-order-status-filters [data-order-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.adminOrderStatusFilter = btn.dataset.orderFilter;
+      playSfx('nav');
+      renderAdminOrders();
+    });
+  });
+
+  document.getElementById('admin-order-search-input').addEventListener('input', (e) => {
+    state.adminOrderSearchQuery = e.target.value;
+    renderAdminOrders();
   });
 
   // Busca no Inventário Admin
@@ -2871,7 +3356,25 @@ function init() {
   });
   document.getElementById('btn-confirm-order').addEventListener('click', () => {
     const customName = document.getElementById('input-save-bike-name').value.trim();
+    const customerInput = document.getElementById('input-order-customer-name');
+    const customerName = customerInput ? customerInput.value.trim() : 'Cliente VeloCustom';
+
+    const preset = BIKE_TYPE_PRESETS[state.bikeType];
+    const currentModel = preset.models[state.presetModelIndex];
+    const metrics = calculateBuildMetrics();
+
     saveCurrentBikeToGarage(customName);
+    createOrderTicket({
+      customerName: customerName || 'Cliente VeloCustom',
+      bikeName: customName || `${preset.title} • ${currentModel.shortLabel}`,
+      bikeType: state.bikeType,
+      typeTitle: preset.title,
+      modelName: currentModel.name,
+      weight: metrics.weight,
+      price: metrics.price,
+      build: state.build
+    });
+
     playSfx('install');
     document.getElementById('summary-modal').classList.add('hidden');
     openGarageScreen();
