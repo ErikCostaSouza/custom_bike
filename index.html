@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VELOCUSTOM // Oficina de Bikes Personalizadas, Garagem &amp; Inventário</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ================= TELA 1: HERO / LANDING PAGE ================= -->
+  <section id="hero-screen" class="screen active">
+    <div class="hero-backdrop">
+      <div class="grid-floor"></div>
+      <div class="spotlight spotlight-1"></div>
+      <div class="spotlight spotlight-2"></div>
+    </div>
+
+    <header class="site-header">
+      <div class="brand-logo" id="logo-home-trigger" title="Início">
+        <span class="logo-badge">VC</span>
+        <span class="logo-text">VELO<span>CUSTOM</span></span>
+      </div>
+
+      <nav class="header-nav">
+        <button id="btn-open-garage-hero" class="btn-header-garage">
+          <span>🏎️</span> Minha Garagem (<span id="garage-count-hero">0</span>)
+        </button>
+        <button id="btn-open-admin-hero" class="btn-header-admin">
+          <span>📦</span> Painel Admin (Inventário)
+        </button>
+        <div class="header-tag">OFICINA INTERATIVA // POINT &amp; CLICK</div>
+      </nav>
+    </header>
+
+    <div class="hero-content">
+      <div class="hero-Left">
+        <span class="eyebrow">CUSTOM SHOP // GARAGEM DIGITAL</span>
+        <h1>SUA BIKE, DO SEU JEITO.<br /><span>PEÇA POR PEÇA.</span></h1>
+        <p class="hero-description">
+          Entre na nossa oficina interativa. Navegue pelos <strong>4 modelos pré-feitos</strong> com as setas na oficina (Meio Termo, Mais Leve, Mais Barato e Mais Confortável), clique em <strong>Editar Modelo</strong> para customizar peça por peça na mesma oficina e consulte as especificações completas na sua <strong>Garagem</strong>.
+        </p>
+
+        <div class="hero-actions">
+          <button id="btn-start-custom" class="btn-primary-gta">
+            <span class="btn-icon">🔧</span>
+            <span class="btn-label">CUSTOMIZE SUA BIKE</span>
+            <span class="btn-arrow">→</span>
+          </button>
+          <button id="btn-hero-garage" class="btn-secondary-hero">
+            🏎️ Ver Minha Garagem
+          </button>
+          <button id="btn-hero-inventory" class="btn-secondary-hero">
+            📋 Inventário (Admin)
+          </button>
+        </div>
+
+        <div class="hero-features">
+          <div class="feature-pill">
+            <strong>⬅️➡️ 4 Modelos na Oficina</strong>
+            <span>Meio Termo, Mais Leve, Mais Barato e Confortável</span>
+          </div>
+          <div class="feature-pill">
+            <strong>🔧 Editar na Mesma Oficina</strong>
+            <span>Clique em Editar Modelo para liberar o Point &amp; Click</span>
+          </div>
+          <div class="feature-pill">
+            <strong>🏎️ Garagem c/ Ficha Técnica</strong>
+            <span>Clique na bike salva para ver todas as especificações</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-preview-card" id="hero-preview-trigger" title="Clique para começar a customizar">
+        <div class="preview-header">
+          <span class="live-dot"></span>
+          <span>PRÉVIA DA OFICINA</span>
+        </div>
+        <div id="hero-bike-preview" class="hero-bike-container"></div>
+        <div class="preview-footer">
+          <span>Clique para escolher o tipo de bike e entrar na oficina</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TELA 2: QUIZ / PERGUNTAS INICIAIS ================= -->
+  <section id="quiz-modal" class="modal-overlay hidden" aria-hidden="true">
+    <div class="quiz-container">
+      <div class="quiz-top-bar">
+        <div class="quiz-step-badge">PERGUNTA 01 / 01</div>
+        <div class="quiz-top-actions">
+          <button id="btn-quiz-go-home" class="btn-workshop-nav">🏠 Voltar ao Início</button>
+          <button id="btn-close-quiz" class="btn-icon-only" title="Fechar">✕</button>
+        </div>
+      </div>
+
+      <div class="quiz-header">
+        <h2>QUAL TIPO VOCÊ QUER?</h2>
+        <p>Escolha a plataforma base para entrar na oficina. Cada categoria conta com 4 modelos pré-montados para você escolher e editar.</p>
+      </div>
+
+      <div class="bike-type-grid">
+        <!-- Opção 1: Bike de Estrada -->
+        <button class="type-card" data-type="estrada">
+          <div class="type-card-badge">SPEED / AERO</div>
+          <div class="type-card-visual" id="quiz-thumb-estrada"></div>
+          <div class="type-card-body">
+            <h3>Bike de Estrada</h3>
+            <p>Geometria agressiva, quadro aerodinâmico esculpido, guidão drop e pneus finos de alta pressão para máxima velocidade no asfalto.</p>
+            <ul class="type-specs">
+              <li><span>Terreno:</span> Asfalto / Performance</li>
+              <li><span>Modelos:</span> 4 versões pré-configuradas</li>
+            </ul>
+            <div class="type-select-cta">Entrar na Oficina →</div>
+          </div>
+        </button>
+
+        <!-- Opção 2: Bike para ir pro trabalho -->
+        <button class="type-card" data-type="trabalho">
+          <div class="type-card-badge">URBANA / COMMUTER</div>
+          <div class="type-card-visual" id="quiz-thumb-trabalho"></div>
+          <div class="type-card-body">
+            <h3>Bike p/ Ir pro Trabalho</h3>
+            <p>Postura confortável e ergonômica, guidão flat/riser, opção de para-lamas, bagageiro e iluminação integrada para a rotina na cidade.</p>
+            <ul class="type-specs">
+              <li><span>Terreno:</span> Ciclovias / Cidade</li>
+              <li><span>Modelos:</span> 4 versões pré-configuradas</li>
+            </ul>
+            <div class="type-select-cta">Entrar na Oficina →</div>
+          </div>
+        </button>
+
+        <!-- Opção 3: Gravel -->
+        <button class="type-card" data-type="gravel">
+          <div class="type-card-badge">ALL-ROAD / AVENTURA</div>
+          <div class="type-card-visual" id="quiz-thumb-gravel"></div>
+          <div class="type-card-body">
+            <h3>Gravel</h3>
+            <p>Versatilidade total entre asfalto e estradões de terra. Pneus largos cravudos, freios a disco potentes e suporte para bolsas bikepacking.</p>
+            <ul class="type-specs">
+              <li><span>Terreno:</span> Misto (Terra + Asfalto)</li>
+              <li><span>Modelos:</span> 4 versões pré-configuradas</li>
+            </ul>
+            <div class="type-select-cta">Entrar na Oficina →</div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TELA 3: OFICINA DE CUSTOMIZAÇÃO (REAPROVEITADA PARA OS 4 MODELOS E EDIÇÃO) ================= -->
+  <section id="workshop-screen" class="screen">
+    <!-- Barra Superior da Oficina -->
+    <header class="workshop-topbar">
+      <div class="topbar-left">
+        <button id="btn-back-home" class="btn-workshop-nav" title="Voltar para a tela inicial">
+          <span>🏠</span> Início
+        </button>
+        <button id="btn-back-type" class="btn-workshop-nav" title="Trocar tipo de bike">
+          <span>⇄</span> Trocar Tipo
+        </button>
+        <div class="current-bike-title">
+          <span class="shop-tag" id="workshop-mode-badge">OFICINA // SELEÇÃO DE MODELO</span>
+          <h2 id="workshop-bike-name">BIKE DE ESTRADA</h2>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <div class="side-indicator" id="side-indicator-badge">
+          LADO DIREITO (TRANSMISSÃO) • 0°
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button id="btn-open-garage-workshop" class="btn-tool btn-garage-highlight" title="Ver bikes salvas na sua Garagem">
+          🏎️ Garagem (<span id="garage-count-workshop">0</span>)
+        </button>
+        <button id="btn-open-admin-workshop" class="btn-tool" title="Abrir Inventário de Peças (Admin)">
+          📦 Inventário
+        </button>
+        <button id="btn-toggle-sound" class="btn-tool active" title="Ativar/Desativar sons da oficina">
+          🔊 Som: ON
+        </button>
+        <button id="btn-AutoFocus" class="btn-tool active" title="Aproximar câmera automaticamente ao clicar numa peça">
+          🎯 Foco: ON
+        </button>
+        <div class="price-box">
+          <span class="price-label">VALOR DO PROJETO</span>
+          <strong id="total-price">R$ 6.490</strong>
+        </div>
+        <button id="btn-finish-build" class="btn-finish-gta">
+          💾 SALVAR NA GARAGEM ✓
+        </button>
+      </div>
+    </header>
+
+    <div class="workshop-main">
+      <!-- MENU LATERAL DA OFICINA (REAPROVEITADO ENTRE MODO 4 MODELOS E MODO EDITAR MODELO) -->
+      <aside class="gta-menu-panel">
+        <!-- Seletor de Modo na mesma Oficina -->
+        <div class="workshop-mode-tabs">
+          <button id="tab-mode-models" class="mode-tab active">
+            <span class="step-num">1</span> 4 Modelos Base
+            <small>Meio Termo, Leve, Barato, Conforto</small>
+          </button>
+          <button id="tab-mode-edit" class="mode-tab">
+            <span class="step-num">2</span> Editar Modelo
+            <small>Prioridades &amp; Peça por Peça</small>
+          </button>
+        </div>
+
+        <div class="gta-menu-banner">
+          <div class="banner-title">
+            <span id="menu-banner-sub" class="banner-sub">OFICINA // ESCOLHA O MODELO</span>
+            <strong id="menu-category-title">4 MODELOS PRÉ-MONTADOS</strong>
+          </div>
+          <span id="menu-counter" class="menu-counter">1 / 4</span>
+        </div>
+
+        <!-- Breadcrumb / Botão Voltar (Usado no Modo Edição) -->
+        <div id="submenu-nav" class="submenu-nav hidden">
+          <button id="btn-back-categories" class="btn-back-cats">
+            ← Voltar
+          </button>
+          <span id="selected-part-pill" class="selected-part-pill">Quadro</span>
+        </div>
+
+        <!-- Conteúdo dinâmico do menu -->
+        <div id="gta-menu-content" class="gta-menu-content"></div>
+
+        <!-- Painel de Atributos em Tempo Real -->
+        <div class="gta-stats-box">
+          <div class="stats-header">
+            <span>ÍNDICES DO MODELO ATUAL</span>
+            <span id="bike-weight-badge" class="weight-badge">8.4 kg</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-name">Leveza (Peso)</span>
+            <div class="stat-bar-track">
+              <div id="stat-weight" class="stat-bar-fill" style="width: 80%"></div>
+            </div>
+          </div>
+          <div class="stat-row">
+            <span class="stat-name">Economia (Preço)</span>
+            <div class="stat-bar-track">
+              <div id="stat-price" class="stat-bar-fill" style="width: 65%"></div>
+            </div>
+          </div>
+          <div class="stat-row">
+            <span class="stat-name">Conforto</span>
+            <div class="stat-bar-track">
+              <div id="stat-comfort" class="stat-bar-fill" style="width: 60%"></div>
+            </div>
+          </div>
+          <div class="stat-row">
+            <span class="stat-name">Fácil Manutenção</span>
+            <div class="stat-bar-track">
+              <div id="stat-maintenance" class="stat-bar-fill" style="width: 75%"></div>
+            </div>
+          </div>
+          <div class="stat-row">
+            <span class="stat-name">Velocidade / Aero</span>
+            <div class="stat-bar-track">
+              <div id="stat-speed" class="stat-bar-fill" style="width: 85%"></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- VIEWPORT INTERATIVA DA BIKE COM FUNDO DE OFICINA BORRADO + SETAS DE MODELO PRÉ-FEITO -->
+      <main class="bike-viewport" id="bike-viewport">
+        <!-- CENÁRIO DE FUNDO DE OFICINA MECÂNICA / GARAGEM (MEIO BORRADO) -->
+        <div class="workshop-blurred-backdrop" aria-hidden="true">
+          <div class="shop-wall-brick"></div>
+          <div class="shop-window-glow"></div>
+          <div class="shop-ceiling-lights">
+            <div class="shop-lamp"></div>
+            <div class="shop-lamp"></div>
+            <div class="shop-lamp"></div>
+          </div>
+          <div class="shop-pegboard-left">
+            <div class="peg-wheel"></div>
+            <div class="peg-wheel"></div>
+            <div class="peg-frame"></div>
+          </div>
+          <div class="shop-neon-sign">CUSTOM BIKE GARAGE</div>
+          <div class="shop-workbench-right">
+            <div class="tool-cabinet"></div>
+          </div>
+          <div class="shop-floor-reflection"></div>
+          <div class="shop-vignette"></div>
+        </div>
+
+        <!-- BARRA SUPERIOR DO MODELO PRÉ-FEITO + BOTÃO RÁPIDO "EDITAR ESTE MODELO" -->
+        <div class="preset-model-banner" id="preset-model-banner">
+          <div class="preset-model-header">
+            <span class="preset-step-pill" id="preset-model-counter">MODELO PRÉ-MONTADO 1 / 4</span>
+            <strong id="preset-model-name">EQUILIBRADO (MEIO TERMO)</strong>
+            <small id="preset-model-desc">Balanço ideal entre peso, preço, conforto e manutenção</small>
+          </div>
+          <div class="preset-banner-actions">
+            <div class="preset-dots" id="preset-model-dots"></div>
+            <button id="btn-banner-edit-model" class="btn-banner-edit">
+              🔧 Editar Este Modelo
+            </button>
+          </div>
+        </div>
+
+        <!-- SETA ESQUERDA (MODELO ANTERIOR) -->
+        <button id="btn-prev-model" class="model-cycle-arrow arrow-left" title="Modelo Pré-Feito Anterior">
+          <span class="arrow-symbol">❮</span>
+          <span class="arrow-sub" id="prev-model-label">Confortável</span>
+        </button>
+
+        <!-- SETA DIREITA (PRÓXIMO MODELO) -->
+        <button id="btn-next-model" class="model-cycle-arrow arrow-right" title="Próximo Modelo Pré-Feito">
+          <span class="arrow-symbol">❯</span>
+          <span class="arrow-sub" id="next-model-label">Mais Leve</span>
+        </button>
+
+        <!-- Tooltip flutuante ao passar o mouse sobre uma peça -->
+        <div id="part-hover-tooltip" class="part-tooltip hidden">
+          <span class="tooltip-action">CLIQUE PARA EDITAR PEÇA NA OFICINA</span>
+          <strong id="tooltip-part-name">Quadro &amp; Pintura</strong>
+          <small id="tooltip-part-current">Carbon Aero • Vermelho Metálico</small>
+        </div>
+
+        <!-- Palco com Zoom e Pan -->
+        <div id="camera-stage" class="camera-stage">
+          <div id="turntable-wrapper" class="turntable-wrapper">
+            <div class="garage-turntable-floor">
+              <div class="turntable-ring"></div>
+            </div>
+            <div id="bike-canvas-container" class="bike-canvas-container"></div>
+          </div>
+        </div>
+
+        <!-- Hotspots Rápidos (Botões de acesso rápido às peças na tela) -->
+        <div id="quick-part-pills" class="quick-part-pills"></div>
+
+        <!-- Controles Inferiores de Câmera (Girar 180° + Zoom) -->
+        <div class="viewport-controls-bar">
+          <div class="control-group">
+            <button id="btn-rotate-180" class="btn-control-primary" title="Girar a bike em 180 graus (Atalho: tecla R)">
+              <span class="rotate-icon">🔄</span>
+              <span>Girar Bike 180°</span>
+            </button>
+            <div class="angle-slider-wrap" title="Giro contínuo 0° a 180°">
+              <span class="angle-label">0°</span>
+              <input type="range" id="rotation-slider" min="0" max="180" value="0" step="1" />
+              <span class="angle-label">180°</span>
+            </div>
+          </div>
+
+          <div class="control-divider"></div>
+
+          <div class="control-group">
+            <button id="btn-zoom-out" class="btn-control-icon" title="Diminuir Zoom">−</button>
+            <span id="zoom-level-label" class="zoom-readout">100%</span>
+            <button id="btn-zoom-in" class="btn-control-icon" title="Aumentar Zoom">+</button>
+            <button id="btn-reset-camera" class="btn-control-secondary" title="Centralizar e resetar zoom">
+              Resetar Câmera
+            </button>
+          </div>
+
+          <div class="control-divider"></div>
+
+          <div class="control-group">
+            <button id="btn-random-build" class="btn-control-secondary" title="Gerar combinação aleatória">
+              🎲 Surpreenda-me
+            </button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <!-- ================= TELA 4: ABA DA GARAGEM (CLICAR ABRE ESPECIFICAÇÕES DA BIKE) ================= -->
+  <section id="garage-screen" class="screen">
+    <header class="workshop-topbar">
+      <div class="topbar-left">
+        <button id="btn-garage-back-home" class="btn-workshop-nav">
+          <span>🏠</span> Voltar ao Início
+        </button>
+        <button id="btn-garage-go-workshop" class="btn-workshop-nav">
+          <span>🔧</span> Ir para Oficina
+        </button>
+        <div class="current-bike-title">
+          <span class="shop-tag">COLEÇÃO PESSOAL // VELOCUSTOM</span>
+          <h2>MINHA GARAGEM DE BIKES</h2>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button id="btn-garage-open-admin" class="btn-tool">
+          📦 Inventário Admin
+        </button>
+        <button id="btn-garage-new-bike" class="btn-finish-gta">
+          + MONTAR NOVA BIKE
+        </button>
+      </div>
+    </header>
+
+    <div class="garage-split-layout">
+      <!-- Lista de Bikes Salvas na Garagem -->
+      <div class="garage-left-column">
+        <div class="garage-header-banner">
+          <div>
+            <h3>Bikes Salvas na Garagem</h3>
+            <p>Clique em qualquer bike abaixo para ver todas as <strong>Especificações Técnicas Detalhadas</strong> da montagem.</p>
+          </div>
+          <div class="garage-stats-pill" id="garage-summary-pill">0 Bikes</div>
+        </div>
+
+        <div id="garage-bikes-grid" class="garage-bikes-grid"></div>
+      </div>
+
+      <!-- Painel Direito de Especificações Completas da Bike Selecionada na Garagem -->
+      <aside class="garage-spec-panel" id="garage-spec-panel">
+        <div class="spec-empty-state">
+          <span>🚲</span>
+          <h3>Selecione uma Bike da sua Garagem</h3>
+          <p>Clique em um card à esquerda para abrir a ficha técnica completa da bicicleta, peso e preço de cada componente instalado, materiais e índices de performance.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= TELA 5: ABA DE ADMIN (INVENTÁRIO DE PEÇAS) ================= -->
+  <section id="admin-screen" class="screen">
+    <header class="workshop-topbar">
+      <div class="topbar-left">
+        <button id="btn-admin-back-home" class="btn-workshop-nav">
+          <span>🏠</span> Voltar ao Início
+        </button>
+        <button id="btn-admin-go-workshop" class="btn-workshop-nav">
+          <span>🔧</span> Ir para Oficina
+        </button>
+        <button id="btn-admin-go-garage" class="btn-workshop-nav">
+          <span>🏎️</span> Minha Garagem
+        </button>
+        <div class="current-bike-title">
+          <span class="shop-tag">ADMINISTRAÇÃO &amp; CATÁLOGO</span>
+          <h2>INVENTÁRIO DE PEÇAS CADASTRADAS</h2>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button id="btn-open-new-part-modal" class="btn-finish-gta">
+          + CADASTRAR NOVA PEÇA
+        </button>
+      </div>
+    </header>
+
+    <div class="admin-layout">
+      <div class="admin-toolbar">
+        <div class="admin-kpi-cards" id="admin-kpi-container"></div>
+
+        <div class="admin-filters-bar">
+          <div class="admin-category-pills" id="admin-category-filters"></div>
+          <div class="admin-search-wrap">
+            <input type="text" id="admin-search-input" placeholder="Buscar por peça, marca, SKU ou material..." />
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-content-split">
+        <div class="admin-inventory-list" id="admin-inventory-list"></div>
+
+        <aside class="admin-spec-drawer" id="admin-spec-drawer">
+          <div class="spec-empty-state">
+            <span>🔍</span>
+            <h3>Selecione uma peça do inventário</h3>
+            <p>Clique em qualquer peça ao lado ou no botão <strong>"Ver Especificações"</strong> para inspecionar a ficha técnica completa.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MODAL DE CADASTRO DE NOVA PEÇA (ADMIN) ================= -->
+  <section id="new-part-modal" class="modal-overlay hidden" aria-hidden="true">
+    <div class="summary-container" style="max-width: 640px;">
+      <div class="summary-header">
+        <div>
+          <span class="shop-tag">INVENTÁRIO // NOVO ITEM</span>
+          <h2>CADASTRAR PEÇA NO CATÁLOGO</h2>
+        </div>
+        <button id="btn-close-new-part" class="btn-icon-only">✕</button>
+      </div>
+
+      <form id="form-new-part" class="admin-form">
+        <div class="form-row-2">
+          <label>
+            <span>Categoria</span>
+            <select id="np-category" required>
+              <option value="quadro">Quadro &amp; Garfo</option>
+              <option value="rodas">Rodas &amp; Aros</option>
+              <option value="pneus">Pneus</option>
+              <option value="guidao">Guidão &amp; Cockpit</option>
+              <option value="selim">Selim &amp; Canote</option>
+              <option value="transmissao">Transmissão &amp; Freios</option>
+              <option value="acessorios">Acessórios &amp; Kits</option>
+            </select>
+          </label>
+          <label>
+            <span>Marca / Fabricante</span>
+            <input type="text" id="np-brand" placeholder="Ex: SHIMANO, ZIPP, ENVE..." required />
+          </label>
+        </div>
+
+        <div class="form-row-2">
+          <label>
+            <span>Nome / Modelo da Peça</span>
+            <input type="text" id="np-name" placeholder="Ex: Dura-Ace C50 Carbon" required />
+          </label>
+          <label>
+            <span>SKU / Código</span>
+            <input type="text" id="np-sku" placeholder="Ex: VC-WHL-099" required />
+          </label>
+        </div>
+
+        <div class="form-row-3">
+          <label>
+            <span>Preço (R$)</span>
+            <input type="number" id="np-price" min="0" step="10" value="850" required />
+          </label>
+          <label>
+            <span>Peso Real (gramas)</span>
+            <input type="number" id="np-weight-g" min="50" step="10" value="420" required />
+          </label>
+          <label>
+            <span>Estoque (unid.)</span>
+            <input type="number" id="np-stock" min="1" step="1" value="8" required />
+          </label>
+        </div>
+
+        <div class="form-row-2">
+          <label>
+            <span>Material Principal</span>
+            <input type="text" id="np-material" placeholder="Ex: Fibra de Carbono UD / Titânio" required />
+          </label>
+          <label>
+            <span>Índice de Manutenção (1 a 100 - maior = mais fácil)</span>
+            <input type="number" id="np-maintenance" min="10" max="100" value="80" required />
+          </label>
+        </div>
+
+        <label>
+          <span>Descrição Técnica &amp; Especificações</span>
+          <textarea id="np-desc" rows="2" placeholder="Descreva os detalhes técnicos da peça..." required></textarea>
+        </label>
+
+        <div class="summary-actions" style="margin-top: 1rem;">
+          <button type="button" id="btn-cancel-new-part" class="btn-control-secondary">Cancelar</button>
+          <button type="submit" class="btn-finish-gta">Salvar Peça no Inventário ✓</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= MODAL DE RESUMO / SALVAR NA GARAGEM ================= -->
+  <section id="summary-modal" class="modal-overlay hidden" aria-hidden="true">
+    <div class="summary-container">
+      <div class="summary-header">
+        <div>
+          <span class="shop-tag">ORDEM DE SERVIÇO // GUARDAR NA GARAGEM</span>
+          <h2 id="summary-title">SALVAR SUA BIKE PERSONALIZADA</h2>
+        </div>
+        <button id="btn-close-summary" class="btn-icon-only">✕</button>
+      </div>
+
+      <div class="summary-body">
+        <div class="summary-preview" id="summary-bike-preview"></div>
+        <div class="summary-specs">
+          <label class="custom-bike-name-label">
+            <span>Dê um nome para sua Bike na Garagem:</span>
+            <input type="text" id="input-save-bike-name" placeholder="Ex: Minha Speed Vermelha Pro" />
+          </label>
+
+          <h3>Ficha Técnica Selecionada</h3>
+          <ul id="summary-parts-list" class="summary-parts-list"></ul>
+          <div class="summary-total-row">
+            <span>Total Estimado:</span>
+            <strong id="summary-total-price">R$ 0</strong>
+          </div>
+          <div class="summary-actions">
+            <button id="btn-keep-editing" class="btn-control-secondary">← Continuar Editando</button>
+            <button id="btn-confirm-order" class="btn-finish-gta">🏎️ Salvar &amp; Ver na Garagem</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
