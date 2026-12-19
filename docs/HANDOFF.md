@@ -1,6 +1,6 @@
 # 🤝 Handoff do Projeto — VELOCUSTOM SaaS
 
-> **Última atualização:** 06/12/2026  
+> **Última atualização:** 18/12/2026  
 > **Objetivo deste documento:** Resumir tudo o que já foi construído, como o sistema funciona hoje e quais são os próximos passos imediatos para qualquer sessão futura retomar o trabalho sem perder contexto.
 
 ---
@@ -69,6 +69,11 @@ Transformamos o **VELOCUSTOM** (que antes era uma aplicação 100% estática em 
     * Todos gerados sem logotipos registrados (*unbranded*) + fallback automático para o motor vetorial Cartoon Pro nos demais itens.
   * **Motor de Composição por Âncoras + Sandwich Layering (`buildBikeSVG`)**: posiciona todas as 8 camadas da bike pelas âncoras reais normalizadas `[0..1]` (`rearAxle`, `bottomBracket`, `seatClamp`, `headTop`, `headBottom`, `crownMount`, `frontAxle`, `stemClamp`, `centerHub`, `postInsert`, `bbCenter`, `pedalSpindle`, `axleCenter`, `spindleMount`), com contador vivo de Sprites HD no overlay `📐 Cotas`.
   * **Calibrador Interativo de Âncoras no Admin**: sub-aba **`⚓ Sprites HD & Âncoras`** dentro de `Data Lake & ETL` com filtro pelas 8 categorias, permitindo clicar sobre qualquer um dos 22 PNGs transparentes para recalibrar âncoras e republicar a Camada Gold via `POST /api/etl/anchors`.
+* **🤖 Squad de 6 Agentes Especialistas (`.agents/plugins/velocustom-squad/`)**:
+  * Plugin versionado no repositório reunindo regras comuns (`rules/AGENTS.md`) e 6 subagentes: `velocustom-data` (ETL/Sprites), `velocustom-backend` (Lambdas/API/DynamoDB), `velocustom-frontend` (HTML/JS/Motor SVG), `velocustom-designer` (CSS/UI/Arte), `velocustom-infra` (Terraform/Docker/LocalStack/AWS) e `velocustom-qa` (Revisão/Testes).
+* **📢 Pôster Virtual de Anúncios & 🤖 Osvaldo (Mecânico Ciborgue) na Oficina** *(primeira entrega da Squad: Designer + Dados + Frontend + QA)*:
+  * **Pôster Virtual na Parede (`#workshop-ad-poster` + `#ad-poster-modal`)**: quadro iluminado com luminária spot na parede da oficina exibindo 4 campanhas padrão em carrossel automático (12s) + modal de detalhes com publicação/remoção de anúncios customizados por oficina (`tenantId`) restrita ao perfil `admin`.
+  * **Osvaldo, o Mecânico Ciborgue (`#osvaldo-assistant` + `assets/sprites/characters/osvaldo.png`)**: sprite HD RGBA (`512×780`) processado via `etl/transformers/sprite_processor.py` (agora com suporte nativo a `characters/`), balão glassmorphism recolhível/expandível, 32 dicas contextuais nas 8 etapas, botão **`🤖 Analisar Minha Bike`** e alertas visuais automáticos (`.osvaldo-alert` + `#osvaldo-alert-ping`) para peça sem estoque e incompatibilidade Quadro × Garfo.
 * Mantivemos fallback automático para `localStorage` particionado por `tenantId` caso o usuário abra o frontend com o Docker desligado.
 
 ---

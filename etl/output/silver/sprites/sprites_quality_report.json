@@ -1,9 +1,10 @@
 {
-  "processedAt": "2026-12-06T17:07:44.026024+00:00",
-  "totalSprites": 22,
+  "processedAt": "2026-12-19T02:38:09.459204+00:00",
+  "totalSprites": 23,
   "framesSprites": 4,
   "forksSprites": 3,
   "componentSprites": 15,
+  "characterSprites": 1,
   "byEntity": {
     "frames": 4,
     "forks": 3,
@@ -12,7 +13,8 @@
     "saddles": 3,
     "drivetrains": 2,
     "brakes": 1,
-    "pedals": 3
+    "pedals": 3,
+    "characters": 1
   },
   "rejected": [],
   "s3BronzeKeys": [],

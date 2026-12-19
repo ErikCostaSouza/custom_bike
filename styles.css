@@ -3952,6 +3952,750 @@ input, select, textarea {
   }
 }
 
+/* ================= PÔSTER VIRTUAL DE ANÚNCIOS NA PAREDE DA OFICINA ================= */
+.workshop-ad-poster {
+  position: absolute;
+  top: 78px;
+  left: 22px;
+  width: 164px;
+  z-index: 12;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  user-select: none;
+}
+
+.ad-poster-lamp {
+  position: relative;
+  width: 68px;
+  height: 12px;
+  border-radius: 99px 99px 4px 4px;
+  background: linear-gradient(180deg, #475569 0%, #1e293b 60%, #0f172a 100%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-bottom: 2px solid rgba(251, 191, 36, 0.75);
+  box-shadow:
+    0 2px 10px rgba(0, 0, 0, 0.75),
+    0 6px 18px rgba(251, 191, 36, 0.35);
+  margin-bottom: -3px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.ad-poster-lamp::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 18px;
+  height: 7px;
+  background: linear-gradient(180deg, #0f172a, #334155);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-bottom: none;
+  border-radius: 3px 3px 0 0;
+}
+
+.ad-poster-lamp::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 158px;
+  height: 92px;
+  background: radial-gradient(
+    ellipse at 50% 0%,
+    rgba(251, 191, 36, 0.28) 0%,
+    rgba(245, 158, 11, 0.1) 46%,
+    transparent 82%
+  );
+  pointer-events: none;
+}
+
+.ad-poster-frame {
+  position: relative;
+  width: 100%;
+  background: linear-gradient(180deg, rgba(17, 23, 36, 0.94) 0%, rgba(10, 14, 23, 0.97) 100%);
+  border: 2px solid rgba(148, 163, 184, 0.26);
+  border-radius: 10px;
+  padding: 0.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  backdrop-filter: blur(10px);
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 0 18px rgba(251, 191, 36, 0.06);
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.workshop-ad-poster:hover .ad-poster-frame {
+  transform: translateY(-2px);
+  border-color: rgba(245, 158, 11, 0.58);
+  box-shadow:
+    0 18px 36px rgba(0, 0, 0, 0.72),
+    0 0 22px rgba(245, 158, 11, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.ad-poster-top-tag {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem;
+}
+
+#ad-poster-badge {
+  font-family: var(--font-display);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.38);
+  padding: 0.12rem 0.4rem;
+  border-radius: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ad-poster-next-btn {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  transition: all 0.16s ease;
+}
+
+.ad-poster-next-btn:hover {
+  background: rgba(245, 158, 11, 0.2);
+  border-color: var(--accent);
+  color: var(--accent-bright);
+}
+
+.ad-poster-visual {
+  position: relative;
+  width: 100%;
+  height: 92px;
+  border-radius: 7px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  padding: 0.45rem;
+  text-align: center;
+  cursor: pointer;
+  background: linear-gradient(135deg, #162238 0%, #0b1120 100%);
+  transition: filter 0.2s ease, transform 0.2s ease;
+}
+
+.ad-poster-visual::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.03) 0px,
+      rgba(255, 255, 255, 0.03) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.14), transparent 65%);
+  pointer-events: none;
+}
+
+.workshop-ad-poster:hover .ad-poster-visual {
+  filter: brightness(1.08);
+}
+
+.ad-poster-visual img,
+.ad-poster-visual svg {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: cover;
+  position: relative;
+  z-index: 1;
+}
+
+.ad-theme-cyan {
+  background:
+    radial-gradient(circle at 80% 18%, rgba(56, 189, 248, 0.42), transparent 56%),
+    linear-gradient(145deg, #0c263b 0%, #081526 55%, #072033 100%);
+  border-color: rgba(56, 189, 248, 0.42);
+}
+
+.ad-theme-amber {
+  background:
+    radial-gradient(circle at 80% 18%, rgba(245, 158, 11, 0.45), transparent 56%),
+    linear-gradient(145deg, #3b220a 0%, #17100b 55%, #2d1607 100%);
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
+.ad-theme-emerald {
+  background:
+    radial-gradient(circle at 80% 18%, rgba(16, 185, 129, 0.42), transparent 56%),
+    linear-gradient(145deg, #092c24 0%, #071714 55%, #0a2520 100%);
+  border-color: rgba(16, 185, 129, 0.42);
+}
+
+.ad-theme-purple {
+  background:
+    radial-gradient(circle at 80% 18%, rgba(168, 85, 247, 0.44), transparent 56%),
+    linear-gradient(145deg, #271242 0%, #110b1f 55%, #1e1036 100%);
+  border-color: rgba(168, 85, 247, 0.44);
+}
+
+.ad-poster-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+  padding: 0 0.1rem;
+}
+
+.ad-poster-caption strong {
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.22;
+  color: var(--text-main);
+  letter-spacing: 0.25px;
+}
+
+.ad-poster-caption small {
+  font-size: 0.65rem;
+  line-height: 1.3;
+  color: #cbd5e1;
+}
+
+.ad-poster-cta {
+  width: 100%;
+  padding: 0.32rem 0.45rem;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--accent-bright);
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  text-align: center;
+  transition: all 0.16s ease;
+}
+
+.ad-poster-cta:hover {
+  background: linear-gradient(135deg, var(--accent) 0%, #ea580c 100%);
+  border-color: var(--accent-bright);
+  color: #090c12;
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.32);
+}
+
+/* ================= MODAL DE DETALHES DO PÔSTER ================= */
+.ad-modal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 1.4rem;
+  align-items: stretch;
+}
+
+.ad-modal-preview {
+  position: relative;
+  min-height: 240px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  text-align: center;
+  overflow: hidden;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 14px 36px rgba(0, 0, 0, 0.45);
+}
+
+.ad-modal-preview img,
+.ad-modal-preview svg {
+  max-width: 100%;
+  max-height: 200px;
+  object-fit: contain;
+}
+
+.ad-modal-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.9rem;
+  background: rgba(24, 32, 48, 0.6);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 1.25rem;
+}
+
+.ad-modal-info h3 {
+  font-family: var(--font-display);
+  font-size: 1.28rem;
+  color: var(--text-main);
+  line-height: 1.2;
+}
+
+.ad-modal-info p {
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: #cbd5e1;
+}
+
+.ad-modal-info ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-top: 0.55rem;
+  border-top: 1px dashed rgba(255, 255, 255, 0.1);
+}
+
+.ad-modal-info li {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.ad-modal-info li strong {
+  color: var(--text-main);
+}
+
+/* ================= ASSISTENTE OSVALDO — MECÂNICO CIBORGUE ================= */
+.osvaldo-dock {
+  position: absolute;
+  right: 20px;
+  bottom: 86px;
+  z-index: 24;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.7rem;
+  max-width: 390px;
+  pointer-events: auto;
+}
+
+.osvaldo-bubble {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  background: linear-gradient(155deg, rgba(14, 21, 35, 0.94) 0%, rgba(9, 13, 22, 0.97) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  border-radius: 14px;
+  padding: 0.78rem 0.9rem;
+  backdrop-filter: blur(14px);
+  box-shadow:
+    0 16px 38px rgba(0, 0, 0, 0.65),
+    0 0 24px rgba(56, 189, 248, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 0.48rem;
+  animation: osvaldoBubbleIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.osvaldo-bubble::before {
+  content: '';
+  position: absolute;
+  right: -9px;
+  bottom: 22px;
+  width: 0;
+  height: 0;
+  border-top: 8px solid transparent;
+  border-bottom: 8px solid transparent;
+  border-left: 9px solid rgba(56, 189, 248, 0.45);
+}
+
+.osvaldo-bubble::after {
+  content: '';
+  position: absolute;
+  right: -7px;
+  bottom: 23px;
+  width: 0;
+  height: 0;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  border-left: 8px solid #0b111d;
+}
+
+@keyframes osvaldoBubbleIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.osvaldo-bubble-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.38rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.osvaldo-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.osvaldo-title-wrap strong {
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: var(--text-main);
+}
+
+.osvaldo-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--cyan);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.85);
+  animation: osvaldoStatusPulse 2.2s ease-in-out infinite;
+}
+
+@keyframes osvaldoStatusPulse {
+  0%, 100% {
+    background: var(--cyan);
+    box-shadow: 0 0 6px rgba(56, 189, 248, 0.75);
+    transform: scale(1);
+  }
+  50% {
+    background: var(--emerald);
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.9);
+    transform: scale(1.18);
+  }
+}
+
+.osvaldo-role-tag {
+  font-family: var(--font-display);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: #bae6fd;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  padding: 0.1rem 0.42rem;
+  border-radius: 4px;
+}
+
+.osvaldo-icon-btn {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  transition: all 0.15s ease;
+}
+
+.osvaldo-icon-btn:hover {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: var(--text-main);
+}
+
+.osvaldo-tip-badge {
+  align-self: flex-start;
+  font-family: var(--font-display);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.85px;
+  text-transform: uppercase;
+  color: var(--accent-bright);
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.38);
+  padding: 0.14rem 0.48rem;
+  border-radius: 5px;
+}
+
+.osvaldo-tip-text {
+  font-size: 0.79rem;
+  line-height: 1.48;
+  color: #e2e8f0;
+}
+
+.osvaldo-tip-text strong {
+  color: var(--text-main);
+}
+
+.osvaldo-bubble-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  padding-top: 0.15rem;
+}
+
+.osvaldo-action-btn {
+  padding: 0.34rem 0.66rem;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: var(--text-main);
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.45px;
+  transition: all 0.16s ease;
+}
+
+.osvaldo-action-btn:hover {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.52);
+  color: #e0f2fe;
+}
+
+.osvaldo-action-btn.primary {
+  background: linear-gradient(135deg, var(--accent) 0%, #ea580c 100%);
+  border-color: var(--accent-bright);
+  color: #090c12;
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.32);
+}
+
+.osvaldo-action-btn.primary:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  color: #090c12;
+}
+
+.osvaldo-avatar-btn {
+  position: relative;
+  width: 74px;
+  height: 74px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  padding: 3px;
+  background: linear-gradient(145deg, rgba(56, 189, 248, 0.85), rgba(15, 23, 42, 0.95) 55%, rgba(245, 158, 11, 0.8));
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.72),
+    0 0 22px rgba(56, 189, 248, 0.28);
+  display: grid;
+  place-items: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.osvaldo-avatar-btn:hover {
+  transform: translateY(-2px) scale(1.04);
+  box-shadow:
+    0 16px 32px rgba(0, 0, 0, 0.78),
+    0 0 28px rgba(56, 189, 248, 0.48);
+}
+
+#osvaldo-avatar-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+  background: #0f172a;
+  border: 2px solid #090c12;
+}
+
+.osvaldo-hud-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px dashed rgba(56, 189, 248, 0.65);
+  border-top-color: var(--accent);
+  border-bottom-color: rgba(16, 185, 129, 0.75);
+  pointer-events: none;
+  animation: osvaldoHudSpin 16s linear infinite;
+}
+
+@keyframes osvaldoHudSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.osvaldo-alert-ping {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1;
+  color: #ffffff;
+  background: var(--rose);
+  border: 2px solid #090c12;
+  box-shadow: 0 0 10px rgba(244, 63, 94, 0.9);
+  pointer-events: none;
+  animation: osvaldoAlertPing 1.4s ease-in-out infinite;
+}
+
+.osvaldo-alert-ping.hidden {
+  display: none;
+}
+
+@keyframes osvaldoAlertPing {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.75);
+  }
+  50% {
+    transform: scale(1.15);
+    box-shadow: 0 0 0 7px rgba(244, 63, 94, 0);
+  }
+}
+
+/* Estados do Osvaldo */
+.osvaldo-dock.collapsed .osvaldo-bubble {
+  display: none;
+}
+
+.osvaldo-dock.osvaldo-alert .osvaldo-bubble {
+  border-color: rgba(244, 63, 94, 0.68);
+  background: linear-gradient(155deg, rgba(35, 14, 22, 0.95) 0%, rgba(14, 12, 20, 0.98) 100%);
+  box-shadow:
+    0 16px 38px rgba(0, 0, 0, 0.72),
+    0 0 26px rgba(244, 63, 94, 0.28),
+    inset 0 1px 0 rgba(251, 191, 36, 0.22);
+}
+
+.osvaldo-dock.osvaldo-alert .osvaldo-bubble::before {
+  border-left-color: rgba(244, 63, 94, 0.72);
+}
+
+.osvaldo-dock.osvaldo-alert .osvaldo-bubble::after {
+  border-left-color: #160c14;
+}
+
+.osvaldo-dock.osvaldo-alert .osvaldo-status-dot {
+  background: var(--rose);
+  box-shadow: 0 0 12px rgba(244, 63, 94, 0.95);
+  animation: none;
+}
+
+.osvaldo-dock.osvaldo-alert .osvaldo-tip-badge {
+  color: #fecdd3;
+  background: rgba(244, 63, 94, 0.22);
+  border-color: rgba(244, 63, 94, 0.6);
+}
+
+.osvaldo-dock.osvaldo-alert .osvaldo-hud-ring {
+  border-color: rgba(244, 63, 94, 0.78);
+  border-top-color: var(--accent);
+}
+
+.osvaldo-dock.osvaldo-alert .osvaldo-avatar-btn {
+  background: linear-gradient(145deg, var(--rose), #1e1018 55%, var(--accent));
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.75),
+    0 0 24px rgba(244, 63, 94, 0.45);
+}
+
+/* ================= RESPONSIVIDADE PÔSTER & OSVALDO ================= */
+@media (max-width: 1120px) {
+  .workshop-ad-poster {
+    width: 138px;
+    top: 72px;
+    left: 14px;
+  }
+
+  .ad-poster-lamp::after {
+    width: 132px;
+    height: 76px;
+  }
+
+  .ad-poster-visual {
+    height: 76px;
+  }
+
+  .osvaldo-dock {
+    right: 14px;
+    bottom: 82px;
+    max-width: 340px;
+  }
+}
+
+@media (max-width: 780px) {
+  .workshop-ad-poster {
+    display: none;
+  }
+
+  .ad-modal-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .osvaldo-dock {
+    right: 12px;
+    bottom: 76px;
+    max-width: calc(100% - 24px);
+    gap: 0.55rem;
+  }
+
+  .osvaldo-avatar-btn {
+    width: 60px;
+    height: 60px;
+  }
+}
+
+@media (max-height: 760px) {
+  .workshop-ad-poster {
+    top: 64px;
+    width: 142px;
+  }
+
+  .ad-poster-lamp::after {
+    width: 136px;
+    height: 70px;
+  }
+
+  .ad-poster-frame {
+    padding: 0.36rem;
+    gap: 0.3rem;
+  }
+
+  .ad-poster-visual {
+    height: 68px;
+  }
+}
+
 
 
 

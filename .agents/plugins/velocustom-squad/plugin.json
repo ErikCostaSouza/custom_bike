@@ -1,0 +1,11 @@
+{
+  "name": "velocustom-squad",
+  "displayName": "VeloCustom Squad (6 Agentes)",
+  "version": "1.0.0",
+  "description": "Squad completa de 6 agentes especialistas do VeloCustom SaaS: Dados/ETL, Backend Serverless, Frontend/SVG, Designer/Arte, Cloud/Infra (Terraform+LocalStack) e QA/Revisor.",
+  "suggestedPrompts": [
+    "Implemente o Osvaldo (mecânico ciborgue) e o pôster de anúncio na oficina usando Designer + Frontend + QA",
+    "Adicione um novo quadro real com Sprite HD no pipeline ETL usando o agente de Dados e valide na Oficina",
+    "Revise a infraestrutura Terraform + LocalStack e valide o ciclo completo de pedidos SQS -> Lambda -> S3"
+  ]
+}

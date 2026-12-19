@@ -359,6 +359,23 @@
           <div class="shop-vignette"></div>
         </div>
 
+        <!-- PÔSTER VIRTUAL DE ANÚNCIOS NA PAREDE DA OFICINA -->
+        <div id="workshop-ad-poster" class="workshop-ad-poster" title="Espaço Publicitário da Oficina — Clique para ver detalhes">
+          <div class="ad-poster-lamp"></div>
+          <div class="ad-poster-frame">
+            <div class="ad-poster-top-tag">
+              <span id="ad-poster-badge">PATROCINADO</span>
+              <button id="btn-ad-poster-next" class="ad-poster-next-btn" title="Próximo anúncio">❯</button>
+            </div>
+            <div id="ad-poster-visual" class="ad-poster-visual ad-theme-cyan"></div>
+            <div class="ad-poster-caption">
+              <strong id="ad-poster-title">BIKE FIT 3D PRO</strong>
+              <small id="ad-poster-subtitle">Ajuste milimétrico na oficina</small>
+            </div>
+            <button id="btn-ad-poster-cta" class="ad-poster-cta">📢 Anuncie aqui</button>
+          </div>
+        </div>
+
         <!-- BARRA MINIMALISTA DE PROGRESSO (8 ETAPAS: QUADRO → PEDAIS) -->
         <div class="wizard-stepper-bar" id="wizard-stepper-bar"></div>
 
@@ -408,6 +425,33 @@
 
         <!-- Hotspots Rápidos (Botões de acesso rápido às peças na tela) -->
         <div id="quick-part-pills" class="quick-part-pills"></div>
+
+        <!-- ASSISTENTE OSVALDO — MECÂNICO CIBORGUE -->
+        <aside id="osvaldo-assistant" class="osvaldo-dock" aria-live="polite">
+          <div id="osvaldo-bubble" class="osvaldo-bubble">
+            <div class="osvaldo-bubble-header">
+              <div class="osvaldo-title-wrap">
+                <span class="osvaldo-status-dot"></span>
+                <strong>OSVALDO</strong>
+                <span class="osvaldo-role-tag">MECÂNICO CIBORGUE</span>
+              </div>
+              <button id="btn-osvaldo-toggle" class="osvaldo-icon-btn" title="Recolher dicas do Osvaldo">−</button>
+            </div>
+            <div id="osvaldo-tip-badge" class="osvaldo-tip-badge">🔧 DICA DA ETAPA 1</div>
+            <p id="osvaldo-tip-text" class="osvaldo-tip-text">
+              Fala, ciclista! Sou o Osvaldo. Comece escolhendo o quadro — ele define a geometria real da sua bike!
+            </p>
+            <div class="osvaldo-bubble-actions">
+              <button id="btn-osvaldo-next-tip" class="osvaldo-action-btn">💡 Outra Dica</button>
+              <button id="btn-osvaldo-analyze" class="osvaldo-action-btn primary">🤖 Analisar Minha Bike</button>
+            </div>
+          </div>
+          <button id="btn-osvaldo-avatar" class="osvaldo-avatar-btn" title="Falar com Osvaldo, o Mecânico Ciborgue">
+            <img id="osvaldo-avatar-img" src="assets/sprites/characters/osvaldo.png" alt="Osvaldo - Mecânico Ciborgue da Oficina" />
+            <span class="osvaldo-hud-ring"></span>
+            <span id="osvaldo-alert-ping" class="osvaldo-alert-ping hidden">!</span>
+          </button>
+        </aside>
 
         <!-- Controles Inferiores de Câmera (Girar 180° + Zoom) -->
         <div class="viewport-controls-bar">
@@ -813,6 +857,83 @@
               Quando um pedido é criado, a API envia uma mensagem para a fila <strong>SQS</strong>, que aciona a Lambda Worker (<code>velocustom-order-worker</code>) para dar baixa no estoque do DynamoDB e salvar o JSON da Ordem de Serviço no <strong>S3</strong>:
             </p>
             <div id="cloud-s3-list" class="cloud-s3-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MODAL DO PÔSTER PUBLICITÁRIO DA OFICINA ================= -->
+  <section id="ad-poster-modal" class="modal-overlay hidden" aria-hidden="true">
+    <div class="summary-container" style="max-width: 820px;">
+      <div class="summary-header">
+        <div>
+          <span class="shop-tag" id="ad-modal-tag">PAREDE PUBLICITÁRIA // ESPAÇO DA OFICINA</span>
+          <h2 id="ad-modal-heading">ANÚNCIO EM DESTAQUE NA OFICINA</h2>
+        </div>
+        <button id="btn-close-ad-modal" class="btn-icon-only" title="Fechar">✕</button>
+      </div>
+
+      <div class="ad-modal-grid">
+        <div id="ad-modal-preview" class="ad-modal-preview ad-theme-cyan"></div>
+        <div class="ad-modal-info">
+          <div>
+            <span id="ad-modal-badge" class="spec-cat-badge">PATROCINADO</span>
+            <h3 id="ad-modal-title" style="margin-top: 0.45rem;">BIKE FIT 3D PRO</h3>
+            <p id="ad-modal-desc" style="margin-top: 0.5rem;"></p>
+            <ul id="ad-modal-meta" style="margin-top: 0.7rem;"></ul>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;">
+              <button id="btn-ad-modal-prev" class="btn-control-secondary">❮ Anúncio Anterior</button>
+              <span id="ad-modal-counter" style="font-size: 0.76rem; color: var(--text-muted); font-family: var(--font-display);">1 / 4</span>
+              <button id="btn-ad-modal-next" class="btn-control-secondary">Próximo Anúncio ❯</button>
+            </div>
+
+            <!-- Formulário rápido do dono da oficina (visível apenas quando state.userRole === 'admin') -->
+            <div id="ad-admin-publish-box" class="cloud-box hidden" style="padding: 0.85rem;">
+              <h4 style="margin-bottom: 0.45rem;">👑 Publicar Anúncio na Parede desta Oficina</h4>
+              <form id="form-ad-poster-new" class="admin-form" style="padding: 0; gap: 0.55rem;">
+                <div class="form-row-2">
+                  <label>
+                    <span>Título do Pôster</span>
+                    <input type="text" id="ad-new-title" placeholder="Ex: Revisão Completa Express" required />
+                  </label>
+                  <label>
+                    <span>Anunciante / Marca</span>
+                    <input type="text" id="ad-new-advertiser" placeholder="Ex: Oficina Parceira" required />
+                  </label>
+                </div>
+                <div class="form-row-2">
+                  <label>
+                    <span>Subtítulo Curto</span>
+                    <input type="text" id="ad-new-subtitle" placeholder="Ex: 15% OFF na montagem" required />
+                  </label>
+                  <label>
+                    <span>Tema do Pôster</span>
+                    <select id="ad-new-theme">
+                      <option value="ad-theme-cyan">Ciano Tech</option>
+                      <option value="ad-theme-amber">Âmbar Oficina</option>
+                      <option value="ad-theme-emerald">Esmeralda Seguro</option>
+                      <option value="ad-theme-purple">Roxo Destaque</option>
+                    </select>
+                  </label>
+                </div>
+                <label>
+                  <span>Descrição da Campanha</span>
+                  <textarea id="ad-new-desc" rows="2" placeholder="Detalhes da promoção, serviço ou contato comercial..." required></textarea>
+                </label>
+                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                  <button type="submit" class="btn-finish-gta" style="flex: 1; justify-content: center;">
+                    📌 Publicar na Parede ✓
+                  </button>
+                  <button type="button" id="btn-ad-delete-custom" class="btn-control-secondary hidden" title="Remover este anúncio customizado">
+                    🗑️ Remover
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
         </div>
       </div>

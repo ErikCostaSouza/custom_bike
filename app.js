@@ -5,6 +5,7 @@
 const STORAGE_GARAGE_KEY = 'velocustom_saved_garage_v1';
 const STORAGE_ORDERS_KEY = 'velocustom_orders_v1';
 const STORAGE_CATALOG_KEY = 'velocustom_catalog_v5';
+const STORAGE_ADS_KEY = 'velocustom_workshop_ads_v1';
 
 const COLOR_PALETTE = [
   { id: 'crimson', name: 'Vermelho Metálico', hex: '#ef4444', dark: '#991b1b' },
@@ -1073,7 +1074,15 @@ const state = {
   etlLogs: [
     '[Pronto] Clique em "⚡ RODAR PIPELINE ETL AGORA" para executar Bronze → Silver → Sprites HD → Gold → DynamoDB.'
   ],
-  etlHistory: []
+  etlHistory: [],
+  // Pôster Virtual de Anúncios na Parede da Oficina
+  adPosterIndex: 0,
+  adPosterTimerId: null,
+  // Assistente Osvaldo — Mecânico Ciborgue
+  osvaldoCollapsed: false,
+  osvaldoTipIndexByCat: {},
+  osvaldoLastContextKey: '',
+  osvaldoMode: 'tip' // 'tip' | 'analysis'
 };
 
 // ============================================================================
@@ -2751,6 +2760,9 @@ function renderWorkshopBike() {
 
   updateStatsAndPriceUI();
   renderQuickPartPills();
+  if (typeof updateOsvaldoTip === 'function') {
+    updateOsvaldoTip();
+  }
 }
 
 function updateStatsAndPriceUI() {
@@ -4453,6 +4465,12 @@ function setupViewportInteractions() {
   viewport.addEventListener(
     'wheel',
     (e) => {
+      if (
+        e.target.closest('.workshop-ad-poster') ||
+        e.target.closest('.osvaldo-dock')
+      ) {
+        return;
+      }
       e.preventDefault();
       const rect = viewport.getBoundingClientRect();
       const cursorX = e.clientX - (rect.left + rect.width / 2);
@@ -4477,7 +4495,9 @@ function setupViewportInteractions() {
       e.target.closest('.quick-part-pills') ||
       e.target.closest('.model-cycle-arrow') ||
       e.target.closest('.preset-model-banner') ||
-      e.target.closest('.wizard-stepper-bar')
+      e.target.closest('.wizard-stepper-bar') ||
+      e.target.closest('.workshop-ad-poster') ||
+      e.target.closest('.osvaldo-dock')
     ) {
       return;
     }
@@ -4502,6 +4522,25 @@ function setupViewportInteractions() {
   });
 
   window.addEventListener('keydown', (e) => {
+    const openModal = document.querySelector('.modal-overlay:not(.hidden)');
+    if (openModal) {
+      if (e.key === 'Escape' && openModal.id === 'ad-poster-modal') {
+        closeAdPosterModal();
+      }
+      return;
+    }
+
+    const activeEl = document.activeElement;
+    if (
+      activeEl &&
+      (activeEl.tagName === 'INPUT' ||
+        activeEl.tagName === 'TEXTAREA' ||
+        activeEl.tagName === 'SELECT' ||
+        activeEl.isContentEditable)
+    ) {
+      return;
+    }
+
     const workshopActive = document.getElementById('workshop-screen').classList.contains('active');
     if (!workshopActive) return;
 
@@ -4958,6 +4997,8 @@ function init() {
 
   setupViewportInteractions();
   setupSaaSCloudFeatures();
+  initWorkshopAdPoster();
+  initOsvaldoAssistant();
 }
 
 // ============================================================================
@@ -5144,6 +5185,9 @@ function refreshAllScreensAfterTenantSwitch() {
   updateAdminOrdersBadge();
   renderGTAMenu();
   renderWorkshopBike();
+  if (typeof refreshWorkshopAdsForTenant === 'function') {
+    refreshWorkshopAdsForTenant();
+  }
   if (document.getElementById('garage-screen').classList.contains('active')) {
     renderGarageScreen();
   }
@@ -5331,6 +5375,9 @@ function applyUserRoleUI(role = state.userRole) {
 
   // Atualiza Oficina e Painel Admin para refletir permissões do perfil ativo
   renderGTAMenu();
+  if (typeof syncAdModalAdminVisibility === 'function') {
+    syncAdModalAdminVisibility();
+  }
   if (document.getElementById('admin-screen').classList.contains('active')) {
     if (state.adminActiveTab === 'orders') {
       renderAdminOrders();
@@ -6496,6 +6543,743 @@ function renderEtlControlDrawer() {
       triggerEtlPipelineRun('Admin UI (Painel ETL)');
     });
   }
+}
+
+// ============================================================================
+// PÔSTER VIRTUAL DE ANÚNCIOS NA PAREDE DA OFICINA (#workshop-ad-poster)
+// ============================================================================
+const DEFAULT_WORKSHOP_ADS = [
+  {
+    id: 'ad_bikefit_3d',
+    badge: 'PATROCINADO',
+    theme: 'ad-theme-cyan',
+    title: 'BIKE FIT 3D PRO',
+    subtitle: 'Ajuste milimétrico na oficina',
+    advertiser: 'VeloLab Biomecânica',
+    ctaLabel: '📐 Ver detalhes',
+    offer: '15% OFF na montagem completa #OS',
+    contact: 'Agendamento no balcão da oficina',
+    desc: 'Mapeamento biomecânico a laser que cruza o Stack, Reach e ângulo de direção reais do seu quadro com a altura de selim, mesa e tacos para máxima eficiência e zero dores.',
+    iconSvg: `
+      <svg viewBox="0 0 120 72" width="100%" height="100%" aria-hidden="true">
+        <defs>
+          <linearGradient id="adCyanGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#38bdf8" />
+            <stop offset="100%" stop-color="#0ea5e9" />
+          </linearGradient>
+        </defs>
+        <g stroke="rgba(56,189,248,0.28)" stroke-width="1" stroke-dasharray="3 3">
+          <line x1="12" y1="58" x2="108" y2="58" />
+          <line x1="56" y1="12" x2="56" y2="58" />
+          <line x1="56" y1="18" x2="88" y2="18" />
+        </g>
+        <circle cx="30" cy="48" r="14" fill="none" stroke="url(#adCyanGrad)" stroke-width="2.5" />
+        <circle cx="90" cy="48" r="14" fill="none" stroke="url(#adCyanGrad)" stroke-width="2.5" />
+        <polyline points="30,48 54,48 76,22 46,24 30,48" fill="none" stroke="#e0f2fe" stroke-width="2.4" stroke-linejoin="round" />
+        <line x1="54" y1="48" x2="46" y2="24" stroke="#e0f2fe" stroke-width="2.2" />
+        <line x1="76" y1="22" x2="90" y2="48" stroke="#38bdf8" stroke-width="2.4" />
+        <circle cx="54" cy="48" r="3" fill="#f59e0b" />
+        <circle cx="76" cy="22" r="3" fill="#f59e0b" />
+        <circle cx="46" cy="24" r="3" fill="#f59e0b" />
+      </svg>
+    `
+  },
+  {
+    id: 'ad_hydro_susp',
+    badge: 'SERVIÇO PRO',
+    theme: 'ad-theme-amber',
+    title: 'REVISÃO HIDRÁULICA',
+    subtitle: 'Sangria & suspensão em 24h',
+    advertiser: 'Box Técnico Certificado',
+    ctaLabel: '🔧 Agendar box',
+    offer: 'Checklist de torque + sangria expressa',
+    contact: 'Disponível para freios a disco e garfos a ar',
+    desc: 'Troca de fluido mineral/DOT, alinhamento de rotores com calibrador, revisão de retentores e calibração de pressão de ar para garfos de suspensão manterem leitura perfeita do terreno.',
+    iconSvg: `
+      <svg viewBox="0 0 120 72" width="100%" height="100%" aria-hidden="true">
+        <circle cx="44" cy="36" r="22" fill="none" stroke="#f59e0b" stroke-width="3" />
+        <circle cx="44" cy="36" r="14" fill="none" stroke="#fde68a" stroke-width="1.6" stroke-dasharray="5 3" />
+        <circle cx="44" cy="36" r="5" fill="#fbbf24" />
+        <line x1="44" y1="14" x2="44" y2="58" stroke="rgba(251,191,36,0.45)" stroke-width="1.5" />
+        <line x1="22" y1="36" x2="66" y2="36" stroke="rgba(251,191,36,0.45)" stroke-width="1.5" />
+        <rect x="78" y="14" width="10" height="44" rx="4" fill="#1e293b" stroke="#fbbf24" stroke-width="2" />
+        <rect x="80" y="20" width="6" height="16" rx="2" fill="#f59e0b" />
+        <line x1="74" y1="36" x2="92" y2="36" stroke="#fde68a" stroke-width="2.5" stroke-linecap="round" />
+      </svg>
+    `
+  },
+  {
+    id: 'ad_seguro_pedal',
+    badge: 'PARCEIRO',
+    theme: 'ad-theme-emerald',
+    title: 'PEDAL PROTEGIDO',
+    subtitle: 'Seguro contra roubo e queda',
+    advertiser: 'VeloGuard Seguros',
+    ctaLabel: '🛡️ Simular proteção',
+    offer: 'Apólice emitida pela Ficha #OS da Garagem',
+    contact: 'Cobertura urbana, estrada e trilhas',
+    desc: 'Proteja cada componente da sua bicicleta customizada — quadro de carbono, grupo eletrônico e rodas — com cobertura contra furto qualificado, roubo e danos em treino ou transporte.',
+    iconSvg: `
+      <svg viewBox="0 0 120 72" width="100%" height="100%" aria-hidden="true">
+        <path d="M60 10 L86 19 V36 C86 50 74 60 60 65 C46 60 34 50 34 36 V19 Z"
+              fill="rgba(16,185,129,0.2)" stroke="#10b981" stroke-width="2.6" stroke-linejoin="round" />
+        <polyline points="48,37 56,45 73,27" fill="none" stroke="#a7f3d0" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    `
+  },
+  {
+    id: 'ad_espaco_marca',
+    badge: 'ESPAÇO LIVRE',
+    theme: 'ad-theme-purple',
+    title: 'ANUNCIE SUA MARCA',
+    subtitle: 'Espaço VIP na parede da oficina',
+    advertiser: 'Mídia Indoor VeloCustom',
+    ctaLabel: '📢 Anuncie aqui',
+    offer: 'Segmentação por oficina (Multi-Tenant)',
+    contact: 'Perfil Admin pode publicar direto neste modal',
+    desc: 'Destaque acessórios, nutrição esportiva, eventos de ciclismo ou promoções exclusivas da sua bike shop diretamente na parede da oficina enquanto ciclistas montam suas bikes.',
+    iconSvg: `
+      <svg viewBox="0 0 120 72" width="100%" height="100%" aria-hidden="true">
+        <rect x="24" y="14" width="72" height="44" rx="8" fill="rgba(168,85,247,0.22)" stroke="#c084fc" stroke-width="2.4" />
+        <polygon points="48,36 72,24 72,48" fill="#e9d5ff" />
+        <rect x="38" y="31" width="12" height="10" rx="2" fill="#a855f7" />
+        <line x1="78" y1="26" x2="86" y2="21" stroke="#f5d0fe" stroke-width="2.2" stroke-linecap="round" />
+        <line x1="79" y1="36" x2="89" y2="36" stroke="#f5d0fe" stroke-width="2.2" stroke-linecap="round" />
+        <line x1="78" y1="46" x2="86" y2="51" stroke="#f5d0fe" stroke-width="2.2" stroke-linecap="round" />
+      </svg>
+    `
+  }
+];
+
+function escapeHtmlText(value) {
+  return String(value == null ? '' : value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function buildCustomAdIconSvg(theme) {
+  const accentMap = {
+    'ad-theme-cyan': '#38bdf8',
+    'ad-theme-amber': '#fbbf24',
+    'ad-theme-emerald': '#34d399',
+    'ad-theme-purple': '#c084fc'
+  };
+  const stroke = accentMap[theme] || '#38bdf8';
+  return `
+    <svg viewBox="0 0 120 72" width="100%" height="100%" aria-hidden="true">
+      <rect x="20" y="14" width="80" height="44" rx="8" fill="rgba(255,255,255,0.06)" stroke="${stroke}" stroke-width="2.2" />
+      <circle cx="42" cy="36" r="11" fill="none" stroke="${stroke}" stroke-width="2.2" />
+      <line x1="60" y1="28" x2="88" y2="28" stroke="#f8fafc" stroke-width="3" stroke-linecap="round" />
+      <line x1="60" y1="38" x2="82" y2="38" stroke="${stroke}" stroke-width="2.4" stroke-linecap="round" />
+      <line x1="60" y1="46" x2="76" y2="46" stroke="rgba(255,255,255,0.55)" stroke-width="2" stroke-linecap="round" />
+    </svg>
+  `;
+}
+
+function loadCustomAdsForTenant(tenantId = state.currentTenantId) {
+  try {
+    const raw = localStorage.getItem(`${STORAGE_ADS_KEY}_${tenantId}`);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function saveCustomAdsForTenant(customAds, tenantId = state.currentTenantId) {
+  try {
+    localStorage.setItem(`${STORAGE_ADS_KEY}_${tenantId}`, JSON.stringify(customAds));
+  } catch (_) {
+    // Ignorar erro de quota
+  }
+}
+
+function getWorkshopAds(tenantId = state.currentTenantId) {
+  const customAds = loadCustomAdsForTenant(tenantId).map((ad) => ({
+    ...ad,
+    isCustom: true,
+    iconSvg: ad.iconSvg || buildCustomAdIconSvg(ad.theme)
+  }));
+  return [...customAds, ...DEFAULT_WORKSHOP_ADS];
+}
+
+function getCurrentWorkshopAd() {
+  const ads = getWorkshopAds();
+  if (ads.length === 0) return DEFAULT_WORKSHOP_ADS[0];
+  const idx = ((state.adPosterIndex % ads.length) + ads.length) % ads.length;
+  state.adPosterIndex = idx;
+  return ads[idx];
+}
+
+function renderAdPoster() {
+  const ad = getCurrentWorkshopAd();
+  const badgeEl = document.getElementById('ad-poster-badge');
+  const visualEl = document.getElementById('ad-poster-visual');
+  const titleEl = document.getElementById('ad-poster-title');
+  const subtitleEl = document.getElementById('ad-poster-subtitle');
+  const ctaEl = document.getElementById('btn-ad-poster-cta');
+  if (!badgeEl || !visualEl || !titleEl || !subtitleEl || !ctaEl) return;
+
+  badgeEl.textContent = ad.badge || 'PATROCINADO';
+  visualEl.className = `ad-poster-visual ${ad.theme || 'ad-theme-cyan'}`;
+  visualEl.innerHTML = ad.iconSvg || buildCustomAdIconSvg(ad.theme);
+  titleEl.textContent = ad.title;
+  subtitleEl.textContent = ad.subtitle;
+  ctaEl.textContent = ad.ctaLabel || '📢 Anuncie aqui';
+}
+
+function syncAdModalAdminVisibility() {
+  const adminBox = document.getElementById('ad-admin-publish-box');
+  const delBtn = document.getElementById('btn-ad-delete-custom');
+  const isAdmin = state.userRole === 'admin';
+  if (adminBox) {
+    adminBox.classList.toggle('hidden', !isAdmin);
+  }
+  if (delBtn) {
+    const ad = getCurrentWorkshopAd();
+    delBtn.classList.toggle('hidden', !(isAdmin && ad && ad.isCustom));
+  }
+}
+
+function renderAdPosterModal() {
+  const ads = getWorkshopAds();
+  const ad = getCurrentWorkshopAd();
+  const tenantObj = state.tenants.find((t) => t.tenantId === state.currentTenantId);
+  const tenantLabel = tenantObj ? tenantObj.name : state.currentTenantId;
+
+  const tagEl = document.getElementById('ad-modal-tag');
+  const headingEl = document.getElementById('ad-modal-heading');
+  const previewEl = document.getElementById('ad-modal-preview');
+  const badgeEl = document.getElementById('ad-modal-badge');
+  const titleEl = document.getElementById('ad-modal-title');
+  const descEl = document.getElementById('ad-modal-desc');
+  const metaEl = document.getElementById('ad-modal-meta');
+  const counterEl = document.getElementById('ad-modal-counter');
+
+  if (!previewEl || !titleEl || !descEl || !metaEl) return;
+
+  if (tagEl) tagEl.textContent = `PAREDE PUBLICITÁRIA // ${tenantLabel.toUpperCase()}`;
+  if (headingEl) headingEl.textContent = ad.isCustom ? 'CAMPANHA EXCLUSIVA DESTA OFICINA' : 'ANÚNCIO EM DESTAQUE NA OFICINA';
+  previewEl.className = `ad-modal-preview ${ad.theme || 'ad-theme-cyan'}`;
+  previewEl.innerHTML = `
+    <span class="spec-cat-badge" style="position: relative; z-index: 1;">${escapeHtmlText(ad.badge || 'PATROCINADO')}</span>
+    <div style="width: 100%; max-width: 220px; height: 132px; display: flex; align-items: center; justify-content: center; position: relative; z-index: 1;">
+      ${ad.iconSvg || buildCustomAdIconSvg(ad.theme)}
+    </div>
+    <strong style="font-family: var(--font-display); font-size: 1.15rem; letter-spacing: 0.6px; color: #f8fafc; position: relative; z-index: 1;">
+      ${escapeHtmlText(ad.title)}
+    </strong>
+    <small style="color: #cbd5e1; font-size: 0.82rem; position: relative; z-index: 1;">
+      ${escapeHtmlText(ad.subtitle)}
+    </small>
+  `;
+
+  if (badgeEl) badgeEl.textContent = ad.badge || 'PATROCINADO';
+  titleEl.textContent = ad.title;
+  descEl.textContent = ad.desc;
+  metaEl.innerHTML = `
+    <li><strong>Anunciante:</strong> ${escapeHtmlText(ad.advertiser || tenantLabel)}</li>
+    <li><strong>Destaque:</strong> ${escapeHtmlText(ad.offer || ad.subtitle)}</li>
+    <li><strong>Oficina / Partição:</strong> ${escapeHtmlText(tenantLabel)} (<code>${escapeHtmlText(state.currentTenantId)}</code>)</li>
+    ${ad.contact ? `<li><strong>Atendimento:</strong> ${escapeHtmlText(ad.contact)}</li>` : ''}
+  `;
+
+  if (counterEl) {
+    counterEl.textContent = `${state.adPosterIndex + 1} / ${ads.length}`;
+  }
+
+  syncAdModalAdminVisibility();
+}
+
+function openAdPosterModal() {
+  const modal = document.getElementById('ad-poster-modal');
+  if (!modal) return;
+  playSfx('nav');
+  renderAdPosterModal();
+  modal.classList.remove('hidden');
+  modal.setAttribute('aria-hidden', 'false');
+}
+
+function closeAdPosterModal() {
+  const modal = document.getElementById('ad-poster-modal');
+  if (!modal) return;
+  modal.classList.add('hidden');
+  modal.setAttribute('aria-hidden', 'true');
+}
+
+function cycleWorkshopAd(delta = 1, withSound = true) {
+  const ads = getWorkshopAds();
+  if (ads.length === 0) return;
+  state.adPosterIndex = (state.adPosterIndex + delta + ads.length) % ads.length;
+  if (withSound) playSfx('nav');
+  renderAdPoster();
+  const modal = document.getElementById('ad-poster-modal');
+  if (modal && !modal.classList.contains('hidden')) {
+    renderAdPosterModal();
+  }
+}
+
+function refreshWorkshopAdsForTenant() {
+  state.adPosterIndex = 0;
+  renderAdPoster();
+  const modal = document.getElementById('ad-poster-modal');
+  if (modal && !modal.classList.contains('hidden')) {
+    renderAdPosterModal();
+  }
+}
+
+function initWorkshopAdPoster() {
+  renderAdPoster();
+
+  const posterEl = document.getElementById('workshop-ad-poster');
+  const nextBtn = document.getElementById('btn-ad-poster-next');
+  const ctaBtn = document.getElementById('btn-ad-poster-cta');
+  const modalEl = document.getElementById('ad-poster-modal');
+  const closeBtn = document.getElementById('btn-close-ad-modal');
+  const prevModalBtn = document.getElementById('btn-ad-modal-prev');
+  const nextModalBtn = document.getElementById('btn-ad-modal-next');
+  const newAdForm = document.getElementById('form-ad-poster-new');
+  const delCustomBtn = document.getElementById('btn-ad-delete-custom');
+
+  if (nextBtn) {
+    nextBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      cycleWorkshopAd(1, true);
+    });
+  }
+
+  if (ctaBtn) {
+    ctaBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openAdPosterModal();
+    });
+  }
+
+  if (posterEl) {
+    posterEl.addEventListener('click', () => {
+      openAdPosterModal();
+    });
+  }
+
+  if (closeBtn) {
+    closeBtn.addEventListener('click', closeAdPosterModal);
+  }
+
+  if (modalEl) {
+    modalEl.addEventListener('click', (e) => {
+      if (e.target === modalEl) {
+        closeAdPosterModal();
+      }
+    });
+  }
+
+  if (prevModalBtn) {
+    prevModalBtn.addEventListener('click', () => cycleWorkshopAd(-1, true));
+  }
+  if (nextModalBtn) {
+    nextModalBtn.addEventListener('click', () => cycleWorkshopAd(1, true));
+  }
+
+  if (newAdForm) {
+    newAdForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (state.userRole !== 'admin') return;
+
+      const title = document.getElementById('ad-new-title').value.trim().toUpperCase();
+      const advertiser = document.getElementById('ad-new-advertiser').value.trim();
+      const subtitle = document.getElementById('ad-new-subtitle').value.trim();
+      const theme = document.getElementById('ad-new-theme').value || 'ad-theme-cyan';
+      const desc = document.getElementById('ad-new-desc').value.trim();
+      if (!title || !subtitle || !desc) return;
+
+      const customAds = loadCustomAdsForTenant(state.currentTenantId);
+      const created = {
+        id: `ad_custom_${Date.now()}`,
+        badge: 'OFICINA VIP',
+        theme,
+        title,
+        subtitle,
+        advertiser: advertiser || 'Anúncio da Oficina',
+        ctaLabel: '✨ Ver oferta',
+        offer: subtitle,
+        contact: 'Publicado pelo Admin da Oficina',
+        desc,
+        isCustom: true
+      };
+      customAds.unshift(created);
+      saveCustomAdsForTenant(customAds, state.currentTenantId);
+      state.adPosterIndex = 0;
+
+      newAdForm.reset();
+      playSfx('install');
+      renderAdPoster();
+      renderAdPosterModal();
+    });
+  }
+
+  if (delCustomBtn) {
+    delCustomBtn.addEventListener('click', () => {
+      if (state.userRole !== 'admin') return;
+      const ad = getCurrentWorkshopAd();
+      if (!ad || !ad.isCustom) return;
+      const remaining = loadCustomAdsForTenant(state.currentTenantId).filter((item) => item.id !== ad.id);
+      saveCustomAdsForTenant(remaining, state.currentTenantId);
+      state.adPosterIndex = 0;
+      playSfx('nav');
+      renderAdPoster();
+      renderAdPosterModal();
+    });
+  }
+
+  if (state.adPosterTimerId) {
+    clearInterval(state.adPosterTimerId);
+  }
+  state.adPosterTimerId = setInterval(() => {
+    const workshopScreen = document.getElementById('workshop-screen');
+    const modal = document.getElementById('ad-poster-modal');
+    const isWorkshopActive = workshopScreen && workshopScreen.classList.contains('active');
+    const isModalOpen = modal && !modal.classList.contains('hidden');
+    if (isWorkshopActive && !isModalOpen) {
+      cycleWorkshopAd(1, false);
+    }
+  }, 12000);
+}
+
+// ============================================================================
+// ASSISTENTE OSVALDO — MECÂNICO CIBORGUE (#osvaldo-assistant)
+// ============================================================================
+function evaluateFrameForkCompatibility(frameOpt, forkOpt) {
+  if (!frameOpt || !forkOpt) {
+    return { incompatible: false, severity: 'ok', message: '' };
+  }
+
+  const fStyle = frameOpt.categoryStyle || frameOpt.geometryType || 'estrada';
+  const fkStyle = forkOpt.categoryStyle || forkOpt.forkStyle || 'aero';
+  const fkTravel = Number((forkOpt.geometry && forkOpt.geometry.travelMm) || (fkStyle === 'suspensao' || fkStyle === 'suspension' ? 100 : 0));
+  const fkAtc = Number(
+    (forkOpt.geometry && forkOpt.geometry.axleToCrownMm) ||
+      (fkStyle === 'suspensao' || fkStyle === 'suspension' ? (fkTravel >= 80 ? 495 : 435) : fkStyle === 'gravel' ? 398 : 370)
+  );
+  const frameHta = Number((frameOpt.geometry && frameOpt.geometry.headTubeAngle) || (fStyle === 'mtb' ? 68.0 : fStyle === 'estrada' ? 73.0 : 71.5));
+  const expectedAtc = fStyle === 'mtb' ? 490 : fStyle === 'estrada' ? 370 : 398;
+  const atcDiff = Math.round(fkAtc - expectedAtc);
+  const htaShift = (Math.abs(atcDiff) / 20).toFixed(1);
+
+  const isSuspFork = fkStyle === 'suspensao' || fkStyle === 'suspension' || fkTravel >= 40 || fkAtc >= 435;
+  const isRigidAeroOrShortFork = fkStyle === 'aero' || fkStyle === 'urbano' || fkStyle === 'straight' || fkAtc <= 415;
+
+  if (fStyle === 'estrada' && isSuspFork) {
+    return {
+      incompatible: true,
+      severity: 'error',
+      expectedAtc,
+      actualAtc: Math.round(fkAtc),
+      message: `Alerta de geometria! O garfo ${forkOpt.brand} ${forkOpt.name} (ATC ${Math.round(fkAtc)}mm${fkTravel ? `, ${fkTravel}mm de curso` : ''}) é alto demais para o quadro Speed ${frameOpt.brand} ${frameOpt.name} (esperado ~${expectedAtc}mm). Isso abre o ângulo de direção (${frameHta.toFixed(1)}°) em ~${htaShift}°, sobe o movimento central e deixa a frente lenta.`
+    };
+  }
+
+  if (fStyle === 'mtb' && isRigidAeroOrShortFork) {
+    return {
+      incompatible: true,
+      severity: 'error',
+      expectedAtc,
+      actualAtc: Math.round(fkAtc),
+      message: `Alerta de geometria! O garfo rígido ${forkOpt.brand} ${forkOpt.name} (ATC ${Math.round(fkAtc)}mm) é curto demais para o quadro MTB ${frameOpt.brand} ${frameOpt.name} (projetado para ATC ~${expectedAtc}mm). A dianteira afunda, fecha o HTA (${frameHta.toFixed(1)}°) em ~${htaShift}° e aumenta o risco de o pedal raspar no chão!`
+    };
+  }
+
+  if (Math.abs(atcDiff) >= 65) {
+    const dir = atcDiff > 0 ? 'eleva demais a frente e abre' : 'rebaixa demais a frente e fecha';
+    return {
+      incompatible: true,
+      severity: 'warn',
+      expectedAtc,
+      actualAtc: Math.round(fkAtc),
+      message: `Atenção no Axle-to-Crown (ATC): este garfo tem ${Math.round(fkAtc)}mm contra ~${expectedAtc}mm ideais para o quadro ${frameOpt.brand} ${frameOpt.name}. Essa diferença de ${Math.abs(atcDiff)}mm ${dir} o ângulo de direção (${frameHta.toFixed(1)}°) em ~${htaShift}°.`
+    };
+  }
+
+  return { incompatible: false, severity: 'ok', expectedAtc, actualAtc: Math.round(fkAtc), message: '' };
+}
+
+function getOutOfStockWorkshopParts() {
+  const activeInstalled = state.workshopMode === 'wizard' ? state.installedParts : null;
+  const missing = [];
+  PART_CATEGORIES.forEach((cat) => {
+    const isInstalled = !activeInstalled || Boolean(activeInstalled[cat.id]);
+    const isCurrent = state.selectedCategory === cat.id;
+    if (!isInstalled && !isCurrent) return;
+    const opt = getOptionData(cat.id, state.build[cat.id].option);
+    if (opt && Number(opt.stock) <= 0) {
+      missing.push({ cat, opt, isCurrent });
+    }
+  });
+  return missing;
+}
+
+function buildOsvaldoTipsForCategory(catId) {
+  const frameOpt = getOptionData('quadro', state.build.quadro.option);
+  const forkOpt = getOptionData('garfo', state.build.garfo.option);
+  const barOpt = getOptionData('guidao', state.build.guidao.option);
+  const wheelOpt = getOptionData('rodas', state.build.rodas.option);
+  const saddleOpt = getOptionData('selim', state.build.selim.option);
+  const driveOpt = getOptionData('transmissao', state.build.transmissao.option);
+  const brakeOpt = getOptionData('freios', state.build.freios.option);
+  const pedalOpt = getOptionData('pedais', state.build.pedais.option);
+
+  const fg = (frameOpt && frameOpt.geometry) || {};
+  const fkg = (forkOpt && forkOpt.geometry) || {};
+
+  switch (catId) {
+    case 'quadro': {
+      const stack = fg.stackMm ? `${Math.round(fg.stackMm)}mm` : '538mm';
+      const reach = fg.reachMm ? `${Math.round(fg.reachMm)}mm` : '387mm';
+      const hta = fg.headTubeAngle ? `${Number(fg.headTubeAngle).toFixed(1)}°` : '73.0°';
+      return [
+        `Fala, ciclista! Você está com o quadro ${frameOpt.brand} ${frameOpt.name} (${frameOpt.weightGrams || 950}g). Ele traz Stack ${stack}, Reach ${reach} e HTA ${hta} — essa é a espinha dorsal da pilotagem!`,
+        `Aqui na oficina mantemos o acabamento original de fábrica de cada peça (sem pintura artificial). O ${frameOpt.name} usa ${frameOpt.material || 'liga de alta performance'}.`,
+        `Dica de mecânico ciborgue: ative "📐 Cotas: ON" no topo para inspecionar o Stack, Reach e Chainstay reais do Data Lake ETL diretamente sobre o quadro.`,
+        `Se busca conforto para longas horas, observe quadros com Stack mais alto e HTA mais relaxado; para sprints, prefira geometria Aero com Reach mais longo.`
+      ];
+    }
+    case 'garfo': {
+      const atc = fkg.axleToCrownMm ? `${Math.round(fkg.axleToCrownMm)}mm` : '375mm';
+      const rake = fkg.rakeMm ? `${Math.round(fkg.rakeMm)}mm` : '45mm';
+      const travelTxt = fkg.travelMm ? ` com ${fkg.travelMm}mm de curso` : ' rígido';
+      return [
+        `O garfo ${forkOpt.brand} ${forkOpt.name} (${forkOpt.weightGrams || 420}g${travelTxt}) trabalha com Axle-to-Crown de ${atc} e Rake de ${rake}, definindo o trail e a agilidade nas curvas.`,
+        `Repare no encaixe por âncoras (sandwich layering): a espiga entra por trás da caixa de direção do ${frameOpt.brand} ${frameOpt.name} pousando a roda dianteira exatamente no piso.`,
+        `Para asfalto liso, garfos rígidos de carbono economizam mais de 800g na frente; já em paralelepípedos e terra, uma suspensão a ar salva seus punhos!`,
+        `Sempre confira o selo de compatibilidade abaixo de cada garfo: casar o estilo do garfo com o quadro preserva o ângulo de direção original de fábrica.`
+      ];
+    }
+    case 'guidao':
+      return [
+        `No cockpit, o ${barOpt.brand} ${barOpt.name} (${barOpt.weightGrams || 260}g) define sua postura e aerodinâmica. ${barOpt.dimensions ? `Specs: ${barOpt.dimensions}.` : ''}`,
+        `Guidões Drop oferecem 3 pegadas diferentes para enfrentar vento contra; já modelos Flare (abertos) dão controle extra em descidas de cascalho, e Flat mantém a coluna mais ereta na cidade.`,
+        `Feito em ${barOpt.material || 'material leve'}, esse guidão mantém a cor original de fábrica e encaixa direto na âncora do topo da direção (headTop).`,
+        `Dica de ergonomia: combinar um guidão confortável com a geometria do quadro ${frameOpt.brand} evita dormência nas mãos em pedais acima de 2 horas.`
+      ];
+    case 'rodas':
+      return [
+        `Rodas são onde você mais sente o peso! O par ${wheelOpt.brand} ${wheelOpt.name} pesa ${wheelOpt.weightGrams || 1550}g — reduzir massa rotacional faz a bike acelerar bem mais rápido.`,
+        `Aros de perfil alto (50mm+) cortam melhor o vento em velocidade de cruzeiro; perfis baixos sobem melhor e sofrem menos com rajadas laterais.`,
+        `Pneus mais largos (38c–45c) permitem rodar com menos pressão, aumentando a tração na terra e o conforto em ciclovias irregulares.`,
+        `Nossa composição física garante que os cubos traseiro e dianteiro pousem exatamente no eixo da oficina com escala proporcional ao quadro ${frameOpt.brand}.`
+      ];
+    case 'selim':
+      return [
+        `O conjunto ${saddleOpt.brand} ${saddleOpt.name} (${saddleOpt.weightGrams || 240}g) em ${saddleOpt.material || 'compósito técnico'} é seu principal ponto de apoio.`,
+        `Um selim mais firme e leve favorece transferências longas com bermuda de ciclismo; modelos em gel ou couro absorvem melhor impactos no uso urbano diário.`,
+        `O canote é inserido por trás do seatClamp do quadro (sandwich layering) preservando o ângulo real do tubo do selim (${fg.seatTubeAngle ? `${Number(fg.seatTubeAngle).toFixed(1)}°` : '73.5°'}).`,
+        `Ajuste fino após receber a bike: com o pedal na posição mais baixa, o joelho deve manter uma leve flexão (~25°–30°) para proteger suas articulações.`
+      ];
+    case 'transmissao':
+      return [
+        `Hora da força! O grupo ${driveOpt.brand} ${driveOpt.name} (${driveOpt.weightGrams || 1950}g) comanda suas trocas no lado direito (0°) da bike.`,
+        `Índice de facilidade de manutenção deste grupo: ${driveOpt.scores ? driveOpt.scores.maintenance : 80}/100. ${driveOpt.maintenanceNotes || 'Mantenha a corrente limpa e lubrificada a cada 200 km.'}`,
+        `Transmissões 1x (coroa única) simplificam a mecânica e evitam quedas de corrente na terra; já grupos 2x oferecem saltos mais suaves entre marchas no asfalto.`,
+        `Dica do Osvaldo: não cruze a corrente (coroa grande com pinhão maior) — isso dobra a vida útil do cassete e deixa o pedal silencioso.`
+      ];
+    case 'freios':
+      return [
+        `Eu girei sua bike para o lado esquerdo (180°) para você inspecionar os discos e pinças! Equipado agora: ${brakeOpt.brand} ${brakeOpt.name} (${brakeOpt.weightGrams || 420}g).`,
+        `Freios a disco hidráulicos entregam frenagem consistente na chuva com apenas um dedo; já modelos mecânicos e ferradura brilham na simplicidade de manutenção.`,
+        `Atenção mecânica: nunca aperte a manete do freio hidráulico com a roda fora da bike e evite tocar nos rotores com os dedos para não contaminar as pastilhas.`,
+        `Você pode usar o controle "🔄 Girar Bike 180°" ou a tecla R a qualquer momento para comparar o lado dos discos com o lado da transmissão!`
+      ];
+    case 'pedais':
+    default:
+      return [
+        `Reta final — Etapa 8 de 8! Com os pedais ${pedalOpt.brand} ${pedalOpt.name} (${pedalOpt.weightGrams || 300}g), sua bicicleta está pronta para rodar.`,
+        `Pedais de clip (SPD-SL / SPD) aproveitam também a puxada do pedal em subidas e sprints; já plataformas CNC com pinos deixam você sair de tênis comum na hora.`,
+        `Antes de clicar em "💾 Salvar na Garagem", aperte "🤖 Analisar Minha Bike" aqui no meu balão para eu fazer o checklist completo de peso, compatibilidade e estoque!`,
+        `Quando você salva na Garagem, geramos automaticamente a ficha técnica completa das 8 peças e a Ordem de Serviço (#OS) para a oficina ativa.`
+      ];
+  }
+}
+
+function updateOsvaldoTip(forceRefresh = false, ignoreAlertsForTipCycle = false) {
+  const dock = document.getElementById('osvaldo-assistant');
+  const badgeEl = document.getElementById('osvaldo-tip-badge');
+  const textEl = document.getElementById('osvaldo-tip-text');
+  const pingEl = document.getElementById('osvaldo-alert-ping');
+  if (!dock || !badgeEl || !textEl || !pingEl) return;
+
+  const activeCatId =
+    state.selectedCategory ||
+    (PART_CATEGORIES[state.wizardStep] ? PART_CATEGORIES[state.wizardStep].id : 'quadro');
+  const catIndex = Math.max(0, PART_CATEGORIES.findIndex((c) => c.id === activeCatId));
+  const activeOpt = getOptionData(activeCatId, state.build[activeCatId].option);
+
+  const frameOpt = getOptionData('quadro', state.build.quadro.option);
+  const forkOpt = getOptionData('garfo', state.build.garfo.option);
+  const forkInstalled = state.workshopMode !== 'wizard' || Boolean(state.installedParts.garfo);
+  const compat = forkInstalled
+    ? evaluateFrameForkCompatibility(frameOpt, forkOpt)
+    : { incompatible: false, severity: 'ok', message: '' };
+
+  const outOfStockParts = getOutOfStockWorkshopParts();
+  const hasAlert = outOfStockParts.length > 0 || compat.incompatible;
+
+  dock.classList.toggle('osvaldo-alert', hasAlert);
+  pingEl.classList.toggle('hidden', !hasAlert);
+
+  const contextKey = `${activeCatId}|${activeOpt ? activeOpt.id : ''}|${frameOpt ? frameOpt.id : ''}|${forkInstalled && forkOpt ? forkOpt.id : ''}|${outOfStockParts.map((m) => m.opt.id).join(',')}|${compat.incompatible}`;
+  const contextChanged = contextKey !== state.osvaldoLastContextKey;
+
+  if (contextChanged) {
+    state.osvaldoLastContextKey = contextKey;
+    state.osvaldoMode = 'tip';
+  } else if (!forceRefresh && state.osvaldoMode === 'analysis') {
+    return;
+  }
+
+  if (!ignoreAlertsForTipCycle) {
+    if (outOfStockParts.length > 0) {
+      const currentMissing = outOfStockParts.find((m) => m.isCurrent) || outOfStockParts[0];
+      const extraCount = outOfStockParts.length - 1;
+      badgeEl.textContent = `⚠️ ALERTA DE ESTOQUE • ETAPA ${catIndex + 1}`;
+      textEl.textContent =
+        `Ops! A peça ${currentMissing.opt.brand} ${currentMissing.opt.name} (${currentMissing.cat.shortName}) está SEM ESTOQUE nesta oficina` +
+        (extraCount > 0 ? ` (+${extraCount} outra${extraCount > 1 ? 's' : ''} peça${extraCount > 1 ? 's' : ''}). ` : '. ') +
+        `Você pode trocar por uma opção disponível agora ou manter na montagem para solicitar encomenda especial no pedido #OS!`;
+      return;
+    }
+
+    if (compat.incompatible) {
+      badgeEl.textContent = `⚠️ ALERTA GEOMETRIA QUADRO × GARFO`;
+      textEl.textContent = compat.message;
+      return;
+    }
+  }
+
+  const tips = buildOsvaldoTipsForCategory(activeCatId);
+  const tipIdx = Number(state.osvaldoTipIndexByCat[activeCatId] || 0) % tips.length;
+  state.osvaldoTipIndexByCat[activeCatId] = tipIdx;
+
+  badgeEl.textContent = `🔧 DICA DA ETAPA ${catIndex + 1} (${tipIdx + 1}/${tips.length})`;
+  textEl.textContent = tips[tipIdx];
+}
+
+function analyzeCurrentBikeWithOsvaldo() {
+  const dock = document.getElementById('osvaldo-assistant');
+  const badgeEl = document.getElementById('osvaldo-tip-badge');
+  const textEl = document.getElementById('osvaldo-tip-text');
+  const pingEl = document.getElementById('osvaldo-alert-ping');
+  if (!dock || !badgeEl || !textEl || !pingEl) return;
+
+  if (state.osvaldoCollapsed) {
+    toggleOsvaldoCollapsed(false);
+  }
+
+  const activeInstalled = state.workshopMode === 'wizard' ? state.installedParts : null;
+  const metrics = calculateBuildMetrics(state.bikeType, state.build, activeInstalled);
+
+  let hdSpriteCount = 0;
+  let installedTotal = 0;
+  PART_CATEGORIES.forEach((cat) => {
+    if (!activeInstalled || activeInstalled[cat.id]) {
+      installedTotal += 1;
+      const opt = getOptionData(cat.id, state.build[cat.id].option);
+      if (opt && opt.sprite && opt.sprite.url) {
+        hdSpriteCount += 1;
+      }
+    }
+  });
+
+  const frameOpt = getOptionData('quadro', state.build.quadro.option);
+  const forkOpt = getOptionData('garfo', state.build.garfo.option);
+  const forkInstalled = !activeInstalled || Boolean(activeInstalled.garfo);
+  const compat = forkInstalled
+    ? evaluateFrameForkCompatibility(frameOpt, forkOpt)
+    : { incompatible: false, severity: 'ok', message: '' };
+  const outOfStockParts = getOutOfStockWorkshopParts();
+  const hasAlert = outOfStockParts.length > 0 || compat.incompatible;
+
+  state.osvaldoMode = 'analysis';
+  dock.classList.toggle('osvaldo-alert', hasAlert);
+  pingEl.classList.toggle('hidden', !hasAlert);
+
+  const compatSummary = !forkInstalled
+    ? 'Garfo ainda não montado'
+    : compat.incompatible
+      ? `⚠️ Quadro × Garfo com desvio de ATC (${compat.actualAtc}mm vs ~${compat.expectedAtc}mm)`
+      : '✅ Quadro + Garfo 100% compatíveis';
+
+  const stockSummary =
+    outOfStockParts.length > 0
+      ? `⚠️ ${outOfStockParts.length} peça(s) sem estoque (${outOfStockParts.map((m) => m.cat.shortName).join(', ')})`
+      : '✅ Todas as peças em estoque';
+
+  badgeEl.textContent = hasAlert ? '🤖 DIAGNÓSTICO DO OSVALDO • ATENÇÃO' : '🤖 DIAGNÓSTICO COMPLETO DO OSVALDO';
+  textEl.innerHTML =
+    `<strong>Peso:</strong> ${metrics.weight} kg • ` +
+    `<strong>Estimado:</strong> ${formatBRL(metrics.price)} • ` +
+    `<strong>Sprites HD:</strong> ${hdSpriteCount}/${installedTotal} peças. ` +
+    `${compatSummary}. ${stockSummary}.`;
+
+  playSfx('install');
+}
+
+function toggleOsvaldoCollapsed(forceState) {
+  const dock = document.getElementById('osvaldo-assistant');
+  const toggleBtn = document.getElementById('btn-osvaldo-toggle');
+  if (!dock) return;
+
+  state.osvaldoCollapsed = typeof forceState === 'boolean' ? forceState : !state.osvaldoCollapsed;
+  dock.classList.toggle('collapsed', state.osvaldoCollapsed);
+  if (toggleBtn) {
+    toggleBtn.textContent = state.osvaldoCollapsed ? '+' : '−';
+    toggleBtn.title = state.osvaldoCollapsed ? 'Expandir dicas do Osvaldo' : 'Recolher dicas do Osvaldo';
+  }
+  playSfx('nav');
+}
+
+function initOsvaldoAssistant() {
+  const toggleBtn = document.getElementById('btn-osvaldo-toggle');
+  const avatarBtn = document.getElementById('btn-osvaldo-avatar');
+  const nextTipBtn = document.getElementById('btn-osvaldo-next-tip');
+  const analyzeBtn = document.getElementById('btn-osvaldo-analyze');
+
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleOsvaldoCollapsed();
+    });
+  }
+
+  if (avatarBtn) {
+    avatarBtn.addEventListener('click', () => {
+      toggleOsvaldoCollapsed();
+    });
+  }
+
+  if (nextTipBtn) {
+    nextTipBtn.addEventListener('click', () => {
+      const activeCatId =
+        state.selectedCategory ||
+        (PART_CATEGORIES[state.wizardStep] ? PART_CATEGORIES[state.wizardStep].id : 'quadro');
+      const tips = buildOsvaldoTipsForCategory(activeCatId);
+      const currentIdx = Number(state.osvaldoTipIndexByCat[activeCatId] || 0);
+      state.osvaldoTipIndexByCat[activeCatId] = (currentIdx + 1) % tips.length;
+      state.osvaldoMode = 'tip';
+      playSfx('nav');
+      updateOsvaldoTip(true, true);
+    });
+  }
+
+  if (analyzeBtn) {
+    analyzeBtn.addEventListener('click', () => {
+      analyzeCurrentBikeWithOsvaldo();
+    });
+  }
+
+  updateOsvaldoTip(true);
 }
 
 document.addEventListener('DOMContentLoaded', init);

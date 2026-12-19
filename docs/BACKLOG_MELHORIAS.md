@@ -8,10 +8,9 @@
 
 > *Dica: Pode escrever de forma livre abaixo. O agente vai ler esta seção e transformar em código ou tarefas técnicas quando você pedir.*
 
-- [ ] **Ideia 1:** *(Colocar no background da oficina um lugar pessoas anuciarem como propagand, tipo um poster virutal na parede da ofcina)*
-- [ ] **Ideia 2:** *(Deverá , na oficina um mecanico para dar dicas a aparecencia dele é uma misutra de ser humano com robo, nome dele é osvaldo)*
-
-- [ ] **Ideia 3:** *(Na edição tirar a parte de cores, vamos deixar na mesma cor qua foi cadastrado no aoriginal )*
+- [x] **Ideia 1:** *(Colocar no background da oficina um lugar pessoas anuciarem como propagand, tipo um poster virutal na parede da ofcina)* — **Concluído:** `#workshop-ad-poster` iluminado na parede da oficina com rotação automática (12s), modal `#ad-poster-modal` e publicação de anúncios customizados por oficina (`tenantId`) exclusiva para `admin`.
+- [x] **Ideia 2:** *(Deverá , na oficina um mecanico para dar dicas a aparecencia dele é uma misutra de ser humano com robo, nome dele é osvaldo)* — **Concluído:** Assistente **Osvaldo** (`#osvaldo-assistant` + sprite HD RGBA `assets/sprites/characters/osvaldo.png`) com 32 dicas contextuais das 8 etapas, diagnóstico da bike (`🤖 Analisar Minha Bike`) e alertas automáticos de estoque zero e geometria Quadro × Garfo.
+- [x] **Ideia 3:** *(Na edição tirar a parte de cores, vamos deixar na mesma cor qua foi cadastrado no aoriginal )* — **Concluído:** Seletores de repintura removidos da Oficina; todos os componentes exibem acabamento original de fábrica.
 
 - [ ] **Ideia 4:** *(Escreva aqui...)*
 - [ ] **Ideia 4:** *(Escreva aqui...)*

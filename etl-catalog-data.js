@@ -1,7 +1,7 @@
 // GERADO AUTOMATICAMENTE PELO PIPELINE ETL MEDALLION (python etl/run_pipeline.py)
 // Contém o Catálogo Gold de Quadros e Garfos Reais com Geometrias de Fábrica (mm / graus).
 window.VELOCUSTOM_ETL_GOLD = {
-  "generatedAt": "2026-12-06T17:08:30.615415+00:00",
+  "generatedAt": "2026-12-19T02:38:34.201371+00:00",
   "pipelineVersion": "2.1.0-medallion-full-bike-sprites",
   "stats": {
     "totalFrames": 15,
@@ -13,11 +13,12 @@ window.VELOCUSTOM_ETL_GOLD = {
     "totalHdSprites": 22
   },
   "spriteReport": {
-    "processedAt": "2026-12-06T17:07:44.026024+00:00",
-    "totalSprites": 22,
+    "processedAt": "2026-12-19T02:38:09.459204+00:00",
+    "totalSprites": 23,
     "framesSprites": 4,
     "forksSprites": 3,
     "componentSprites": 15,
+    "characterSprites": 1,
     "byEntity": {
       "frames": 4,
       "forks": 3,
@@ -26,7 +27,8 @@ window.VELOCUSTOM_ETL_GOLD = {
       "saddles": 3,
       "drivetrains": 2,
       "brakes": 1,
-      "pedals": 3
+      "pedals": 3,
+      "characters": 1
     },
     "rejected": [],
     "s3BronzeKeys": [],
@@ -116,7 +118,7 @@ window.VELOCUSTOM_ETL_GOLD = {
           "realDistanceMm": 410
         },
         "naturalAngleDeg": 72.5,
-        "processedAt": "2026-12-06T17:07:44.026024+00:00"
+        "processedAt": "2026-12-19T02:38:09.459204+00:00"
       }
     },
     {
@@ -201,7 +203,7 @@ window.VELOCUSTOM_ETL_GOLD = {
           "realDistanceMm": 405
         },
         "naturalAngleDeg": 72.5,
-        "processedAt": "2026-12-06T17:07:44.026024+00:00"
+        "processedAt": "2026-12-19T02:38:09.459204+00:00"
       }
     },
     {
@@ -586,7 +588,7 @@ window.VELOCUSTOM_ETL_GOLD = {
           "realDistanceMm": 425
         },
         "naturalAngleDeg": 72.5,
-        "processedAt": "2026-12-06T17:07:44.026024+00:00"
+        "processedAt": "2026-12-19T02:38:09.459204+00:00"
       }
     },
     {
@@ -921,7 +923,7 @@ window.VELOCUSTOM_ETL_GOLD = {
           "realDistanceMm": 432
         },
         "naturalAngleDeg": 72.5,
-        "processedAt": "2026-12-06T17:07:44.026024+00:00"
+        "processedAt": "2026-12-19T02:38:09.459204+00:00"
       }
     }
   ],
@@ -985,7 +987,7 @@ window.VELOCUSTOM_ETL_GOLD = {
           "realDistanceMm": 370
         },
         "naturalAngleDeg": 75.6,
-        "processedAt": "2026-12-06T17:07:44.026024+00:00"
+        "processedAt": "2026-12-19T02:38:09.459204+00:00"
       }
     },
     {
@@ -1320,7 +1322,7 @@ window.VELOCUSTOM_ETL_GOLD = {
           "realDistanceMm": 435
         },
         "naturalAngleDeg": 73.0,
-        "processedAt": "2026-12-06T17:07:44.026024+00:00"
+        "processedAt": "2026-12-19T02:38:09.459204+00:00"
       }
     },
     {
@@ -1382,7 +1384,7 @@ window.VELOCUSTOM_ETL_GOLD = {
           "realDistanceMm": 495
         },
         "naturalAngleDeg": 60.3,
-        "processedAt": "2026-12-06T17:07:44.026024+00:00"
+        "processedAt": "2026-12-19T02:38:09.459204+00:00"
       }
     }
   ],
@@ -1403,7 +1405,7 @@ window.VELOCUSTOM_ETL_GOLD = {
           "widthMm": 260
         },
         "naturalAngleDeg": 72.5,
-        "processedAt": "2026-12-06T17:07:44.026024+00:00"
+        "processedAt": "2026-12-19T02:38:09.459204+00:00"
       },
       "drop_flare": {
         "url": "assets/sprites/handlebars/drop_flare.png",
@@ -1420,7 +1422,7 @@ window.VELOCUSTOM_ETL_GOLD = {
           "widthMm": 268
         },
         "naturalAngleDeg": 72.5,
-        "processedAt": "2026-12-06T17:07:44.026024+00:00"
+        "processedAt": "2026-12-19T02:38:09.459204+00:00"
       },
       "flat_urban": {
         "url": "assets/sprites/handlebars/flat_urban.png",
@@ -1437,7 +1439,7 @@ window.VELOCUSTOM_ETL_GOLD = {
           "widthMm": 210
         },
         "naturalAngleDeg": 72.5,
-        "processedAt": "2026-12-06T17:07:44.026024+00:00"
+        "processedAt": "2026-12-19T02:38:09.459204+00:00"
       }
     },
     "wheels": {
@@ -1456,7 +1458,7 @@ window.VELOCUSTOM_ETL_GOLD = {
           "outerDiameterMm": 690
         },
         "naturalAngleDeg": 72.5,
-        "processedAt": "2026-12-06T17:07:44.026024+00:00"
+        "processedAt": "2026-12-19T02:38:09.459204+00:00"
       },
       "trispoke_carbon": {
         "url": "assets/sprites/wheels/trispoke_carbon.png",
@@ -1473,7 +1475,7 @@ window.VELOCUSTOM_ETL_GOLD = {
           "outerDiameterMm": 690
         },
         "naturalAngleDeg": 72.5,
-        "processedAt": "2026-12-06T17:07:44.026024+00:00"
+        "processedAt": "2026-12-19T02:38:09.459204+00:00"
       },
       "gravel_heavy": {
         "url": "assets/sprites/wheels/gravel_heavy.png",
@@ -1490,7 +1492,7 @@ window.VELOCUSTOM_ETL_GOLD = {
           "outerDiameterMm": 706
         },
         "naturalAngleDeg": 72.5,
-        "processedAt": "2026-12-06T17:07:44.026024+00:00"
+        "processedAt": "2026-12-19T02:38:09.459204+00:00"
       }
     },
     "saddles": {
@@ -1509,7 +1511,7 @@ window.VELOCUSTOM_ETL_GOLD = {
           "widthMm": 268
         },
         "naturalAngleDeg": 72.5,
-        "processedAt": "2026-12-06T17:07:44.026024+00:00"
+        "processedAt": "2026-12-19T02:38:09.459204+00:00"
       },
       "saddle_gel": {
         "url": "assets/sprites/saddles/saddle_gel.png",
@@ -1526,7 +1528,7 @@ window.VELOCUSTOM_ETL_GOLD = {
           "widthMm": 274
         },
         "naturalAngleDeg": 72.5,
-        "processedAt": "2026-12-06T17:07:44.026024+00:00"
+        "processedAt": "2026-12-19T02:38:09.459204+00:00"
       },
       "saddle_brooks": {
         "url": "assets/sprites/saddles/saddle_brooks.png",
@@ -1543,7 +1545,7 @@ window.VELOCUSTOM_ETL_GOLD = {
           "widthMm": 278
         },
         "naturalAngleDeg": 72.5,
-        "processedAt": "2026-12-06T17:07:44.026024+00:00"
+        "processedAt": "2026-12-19T02:38:09.459204+00:00"
       }
     },
     "drivetrains": {
@@ -1568,7 +1570,7 @@ window.VELOCUSTOM_ETL_GOLD = {
           "realDistanceMm": 172.5
         },
         "naturalAngleDeg": 72.5,
-        "processedAt": "2026-12-06T17:07:44.026024+00:00"
+        "processedAt": "2026-12-19T02:38:09.459204+00:00"
       },
       "sram_gravel": {
         "url": "assets/sprites/drivetrains/sram_gravel.png",
@@ -1591,7 +1593,7 @@ window.VELOCUSTOM_ETL_GOLD = {
           "realDistanceMm": 172.5
         },
         "naturalAngleDeg": 72.5,
-        "processedAt": "2026-12-06T17:07:44.026024+00:00"
+        "processedAt": "2026-12-19T02:38:09.459204+00:00"
       }
     },
     "brakes": {
@@ -1610,7 +1612,7 @@ window.VELOCUSTOM_ETL_GOLD = {
           "outerDiameterMm": 160
         },
         "naturalAngleDeg": 72.5,
-        "processedAt": "2026-12-06T17:07:44.026024+00:00"
+        "processedAt": "2026-12-19T02:38:09.459204+00:00"
       }
     },
     "pedals": {
@@ -1629,7 +1631,7 @@ window.VELOCUSTOM_ETL_GOLD = {
           "widthMm": 96
         },
         "naturalAngleDeg": 72.5,
-        "processedAt": "2026-12-06T17:07:44.026024+00:00"
+        "processedAt": "2026-12-19T02:38:09.459204+00:00"
       },
       "pedal_gravel_spd": {
         "url": "assets/sprites/pedals/pedal_gravel_spd.png",
@@ -1646,7 +1648,7 @@ window.VELOCUSTOM_ETL_GOLD = {
           "widthMm": 86
         },
         "naturalAngleDeg": 72.5,
-        "processedAt": "2026-12-06T17:07:44.026024+00:00"
+        "processedAt": "2026-12-19T02:38:09.459204+00:00"
       },
       "pedal_flat_cnc": {
         "url": "assets/sprites/pedals/pedal_flat_cnc.png",
@@ -1663,7 +1665,7 @@ window.VELOCUSTOM_ETL_GOLD = {
           "widthMm": 106
         },
         "naturalAngleDeg": 72.5,
-        "processedAt": "2026-12-06T17:07:44.026024+00:00"
+        "processedAt": "2026-12-19T02:38:09.459204+00:00"
       }
     }
   }
