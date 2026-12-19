@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VELOCUSTOM // Laboratório Comparativo de Realismo (SVG Pro vs Imagens HD vs 3D Three.js)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #090d14;
+      --bg-card: #111827;
+      --accent: #f59e0b;
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.12);
+      --font-display: 'Chakra Petch', sans-serif;
+      --font-sans: 'Inter', system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at 50% 0%, #172033 0%, #070a10 75%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      padding: 1.25rem 1.75rem 2.5rem;
+    }
+
+    .lab-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.25rem;
+    }
+
+    .lab-title-group h1 {
+      font-family: var(--font-display);
+      font-size: 1.55rem;
+      letter-spacing: 0.8px;
+    }
+
+    .lab-title-group h1 span { color: var(--accent); }
+    .lab-title-group p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    .btn-back {
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-family: var(--font-display);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.5rem 0.9rem;
+      border-radius: 8px;
+      transition: all 0.15s;
+    }
+    .btn-back:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Barra global de controles que sincroniza os 3 motores ao mesmo tempo */
+    .global-controls {
+      background: rgba(17, 24, 39, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 14px;
+      padding: 0.85rem 1.25rem;
+      margin-bottom: 1.35rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .ctrl-block {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-label {
+      font-family: var(--font-display);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .swatch-row { display: flex; gap: 0.45rem; }
+    .swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .swatch:hover { transform: scale(1.12); }
+    .swatch.active {
+      border-color: #ffffff;
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.6);
+      transform: scale(1.15);
+    }
+
+    .toggle-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-family: var(--font-display);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.42rem 0.85rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .toggle-btn:hover { border-color: var(--accent); }
+    .toggle-btn.active {
+      background: var(--accent);
+      color: #090c12;
+      border-color: var(--accent);
+    }
+
+    /* Grid dos 3 exemplos comparativos */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 1220px) {
+      .lab-grid { grid-template-columns: 1fr; }
+    }
+
+    .engine-card {
+      background: linear-gradient(180deg, rgba(17, 24, 39, 0.96), rgba(9, 13, 20, 0.98));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .engine-card-header {
+      padding: 1rem 1.2rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .engine-badge {
+      display: inline-block;
+      width: fit-content;
+      font-family: var(--font-display);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 0.18rem 0.55rem;
+      border-radius: 4px;
+    }
+    .badge-svg { background: rgba(16, 185, 129, 0.18); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.4); }
+    .badge-img { background: rgba(245, 158, 11, 0.18); color: var(--accent); border: 1px solid rgba(245, 158, 11, 0.4); }
+    .badge-3d  { background: rgba(56, 189, 248, 0.18); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.4); }
+
+    .engine-card-header h2 {
+      font-family: var(--font-display);
+      font-size: 1.18rem;
+    }
+
+    .engine-card-header p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .stage-box {
+      position: relative;
+      height: 360px;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(56, 189, 248, 0.08) 0%, rgba(11, 15, 24, 0.92) 70%),
+        linear-gradient(180deg, #101624 0%, #090d14 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .stage-box::after {
+      content: "";
+      position: absolute;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 72%;
+      height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(0,0,0,0.65), transparent 72%);
+      pointer-events: none;
+    }
+
+    .stage-box svg,
+    .stage-box canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      position: relative;
+      z-index: 2;
+    }
+
+    .stage-mini-bar {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 5;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.4rem;
+      pointer-events: none;
+    }
+
+    .stage-mini-bar > * { pointer-events: auto; }
+
+    .mini-chip {
+      background: rgba(9, 13, 20, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 0.25rem 0.55rem;
+      border-radius: 6px;
+      font-family: var(--font-display);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    .mini-btn {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--cyan);
+      padding: 0.25rem 0.55rem;
+      border-radius: 6px;
+      font-family: var(--font-display);
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mini-btn:hover { background: var(--cyan); color: #090c12; }
+
+    /* Palco de Camadas HD (Proporção Fixa p/ Encaixe Milimétrico Quadro + Garfo) */
+    .hd-stage-rig {
+      position: relative;
+      width: 470px;
+      height: 310px;
+      transform-origin: center center;
+    }
+
+    .hd-layer {
+      position: absolute;
+      pointer-events: none;
+      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.55));
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .hd-layer img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .hd-tint-overlay {
+      position: absolute;
+      inset: 0;
+      mix-blend-mode: multiply;
+      opacity: 0.88;
+      -webkit-mask-size: contain;
+      -webkit-mask-repeat: no-repeat;
+      -webkit-mask-position: center;
+      mask-size: contain;
+      mask-repeat: no-repeat;
+      mask-position: center;
+      transition: background-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .hd-frame-layer {
+      z-index: 2;
+      left: 34px;
+      top: 46px;
+      width: 345px;
+      height: 217px;
+    }
+
+    .hd-fork-layer {
+      z-index: 1;
+      left: 349px;
+      top: 100px;
+      width: 48px;
+      height: 140px;
+      transform: rotate(3deg);
+      transform-origin: 35% 8%;
+    }
+
+    .hd-fork-layer.hidden-fork {
+      opacity: 0;
+      transform: translateY(16px) rotate(3deg);
+    }
+
+    .hd-stand {
+      position: absolute;
+      left: 192px;
+      top: 254px;
+      width: 2px;
+      height: 36px;
+      background: #475569;
+      z-index: 0;
+    }
+
+    .engine-pros-cons {
+      padding: 0.95rem 1.2rem 1.15rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      font-size: 0.77rem;
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+
+    .engine-pros-cons strong { color: var(--text-main); }
+    .pro-item { color: #a7f3d0; }
+    .con-item { color: #fde68a; }
+  </style>
+</head>
+<body>
+  <header class="lab-header">
+    <div class="lab-title-group">
+      <h1>🧪 LABORATÓRIO VISUAL <span>VELOCUSTOM</span> — COMPARE OS 3 NÍVEIS</h1>
+      <p>Mesmo modelo real (<strong>Specialized S-Works Tarmac SL8 + Garfo</strong>) renderizado ao vivo nos 3 motores para você testar cores, encaixe do garfo e giro 360° antes de escolher.</p>
+    </div>
+    <a href="index.html" class="btn-back">← Voltar para a Oficina</a>
+  </header>
+
+  <section class="global-controls">
+    <div class="ctrl-block">
+      <span class="ctrl-label">🎨 Pintura nos 3 Motores:</span>
+      <div class="swatch-row" id="global-swatches">
+        <button class="swatch active" data-hex="#ef4444" data-dark="#7f1d1d" style="background:#ef4444" title="Vermelho Racing"></button>
+        <button class="swatch" data-hex="#06b6d4" data-dark="#164e63" style="background:#06b6d4" title="Azul Golfo"></button>
+        <button class="swatch" data-hex="#10b981" data-dark="#064e3b" style="background:#10b981" title="Esmeralda / Celeste"></button>
+        <button class="swatch" data-hex="#f59e0b" data-dark="#78350f" style="background:#f59e0b" title="Amarelo Solar"></button>
+        <button class="swatch" data-hex="#8b5cf6" data-dark="#4c1d95" style="background:#8b5cf6" title="Roxo Midnight"></button>
+        <button class="swatch" data-hex="#f1f5f9" data-dark="#64748b" style="background:#f1f5f9" title="Branco Pérola"></button>
+        <button class="swatch" data-hex="#1e293b" data-dark="#020617" style="background:#1e293b" title="Carbono Stealth"></button>
+      </div>
+    </div>
+
+    <div class="ctrl-block">
+      <span class="ctrl-label">🔱 Etapa 2 (Garfo):</span>
+      <button id="btn-fork-none" class="toggle-btn">Só Quadro</button>
+      <button id="btn-fork-aero" class="toggle-btn active">Garfo Aero Carbon</button>
+      <button id="btn-fork-kashima" class="toggle-btn">Suspensão Fox Kashima</button>
+    </div>
+  </section>
+
+  <main class="lab-grid">
+    <!-- ==================== EXEMPLO 1: SVG ORGÂNICO MONOBLOCO PRO ==================== -->
+    <article class="engine-card">
+      <div class="engine-card-header">
+        <span class="engine-badge badge-svg">OPÇÃO 1 // SVG ORGÂNICO MONOBLOCO PRO</span>
+        <h2>Ilustração Vetorial Monobloco (Curvas Bézier)</h2>
+        <p>Sem polígonos retos nem bolinhas coladas: chassi esculpido contínuo com gradiente cilíndrico 3D, trama de carbono e peças mecânicas detalhadas.</p>
+      </div>
+      <div class="stage-box" id="stage-svg-pro"></div>
+      <div class="engine-pros-cons">
+        <div class="pro-item">✅ <strong>100% automático pelo ETL:</strong> qualquer geometria nova em mm se desenha na hora.</div>
+        <div class="pro-item">✅ <strong>Pintura perfeita:</strong> troca de cor, brilho e textura de carbono instantâneos.</div>
+        <div class="con-item">⚠️ <strong>Limite:</strong> continua sendo visão 2D (lado direito/esquerdo, sem giro 3D diagonal).</div>
+      </div>
+    </article>
+
+    <!-- ==================== EXEMPLO 2: IMAGENS HD EM CAMADAS (ESTILO TREK / S3) ==================== -->
+    <article class="engine-card">
+      <div class="engine-card-header">
+        <span class="engine-badge badge-img">OPÇÃO 2 // IMAGENS HD EM CAMADAS (S3 ASSETS)</span>
+        <h2>Sprites PNG Transparentes HD + Pintura em Tempo Real</h2>
+        <p>Ilustrações de estúdio em alta resolução (armazenáveis no S3) com fundo recortado, encaixe real do garfo no head tube e pintura dinâmica via máscara.</p>
+      </div>
+      <div class="stage-box" id="stage-hd-layers">
+        <div class="hd-stage-rig">
+          <!-- Camada 2 (por baixo do head tube, encaixando de verdade!): Garfo HD -->
+          <div class="hd-layer hd-fork-layer" id="hd-fork-layer">
+            <img src="assets/lab/fork_aero_studio.png" alt="Garfo Aero Carbon HD" />
+            <div class="hd-tint-overlay" id="hd-fork-tint" style="-webkit-mask-image: url('assets/lab/fork_aero_studio.png'); mask-image: url('assets/lab/fork_aero_studio.png');"></div>
+          </div>
+
+          <!-- Camada 1: Quadro S-Works Tarmac SL8 HD -->
+          <div class="hd-layer hd-frame-layer" id="hd-frame-layer">
+            <img src="assets/lab/frame_tarmac_sl8.png" alt="Quadro S-Works Tarmac SL8 HD" />
+            <div class="hd-tint-overlay" id="hd-frame-tint" style="-webkit-mask-image: url('assets/lab/frame_tarmac_sl8.png'); mask-image: url('assets/lab/frame_tarmac_sl8.png');"></div>
+          </div>
+        </div>
+        <div class="stage-mini-bar">
+          <span class="mini-chip" id="hd-status-chip">✨ PNGs HD Transparentes + Pintura Multiply em Tempo Real</span>
+        </div>
+      </div>
+      <div class="engine-pros-cons">
+        <div class="pro-item">✅ <strong>Visual mais realista em 2D:</strong> sombreamento, curvas e acabamento nível estúdio / catálogo oficial!</div>
+        <div class="pro-item">✅ <strong>Usa o S3 de verdade:</strong> cada peça do catálogo guarda seu sprite PNG transparente no bucket S3.</div>
+        <div class="con-item">⚠️ <strong>Trabalho por modelo:</strong> cada quadro/garfo novo precisa ter seu sprite gerado e calibrado nos pontos de encaixe.</div>
+      </div>
+    </article>
+
+    <!-- ==================== EXEMPLO 3: 3D INTERATIVO REAL (THREE.JS / WEBGL) ==================== -->
+    <article class="engine-card">
+      <div class="engine-card-header">
+        <span class="engine-badge badge-3d">OPÇÃO 3 // 3D INTERATIVO REAL (THREE.JS WEBGL)</span>
+        <h2>Estúdio 3D Real com Giro 360° &amp; Pintura PBR</h2>
+        <p>Arraste com o mouse para girar 360° em qualquer ângulo! Tubos 3D aero, garfo de 2 lâminas, verniz automotivo refletindo luz de estúdio e piso espelhado.</p>
+      </div>
+      <div class="stage-box" id="stage-threejs">
+        <div class="stage-mini-bar">
+          <span class="mini-chip">🖱️ Arraste p/ girar 360° • Scroll p/ Zoom</span>
+          <div style="display:flex; gap:0.35rem;">
+            <button id="btn-3d-side" class="mini-btn">Lateral</button>
+            <button id="btn-3d-angle" class="mini-btn">3/4 Hero</button>
+            <button id="btn-3d-spin" class="mini-btn">Auto-Giro</button>
+          </div>
+        </div>
+      </div>
+      <div class="engine-pros-cons">
+        <div class="pro-item">✅ <strong>Experiência "GTA V" de verdade:</strong> giro 360° livre, reflexo metálico PBR e luz real!</div>
+        <div class="pro-item">✅ <strong>100% compatível com o ETL:</strong> gera a malha 3D a partir dos mm/° reais (e aceita modelos .GLB do S3 depois).</div>
+        <div class="con-item">⚠️ <strong>Complexidade:</strong> exige modelar bem cada componente 3D (transmissão, guidão, rodas) para ficar impecável.</div>
+      </div>
+    </article>
+  </main>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const labState = {
+      colorHex: '#ef4444',
+      colorDark: '#7f1d1d',
+      forkMode: 'aero' // 'none' | 'aero' | 'kashima'
+    };
+
+    // ========================================================================
+    // 1. MOTOR SVG ORGÂNICO MONOBLOCO PRO (CURVAS BÉZIER + CARBONO + VOLUME 3D)
+    // ========================================================================
+    function renderSvgPro() {
+      const c = labState.colorHex;
+      const d = labState.colorDark;
+      const isDarkPaint = c === '#1e293b';
+      const decalColor = c === '#f1f5f9' ? '#0f172a' : '#f8fafc';
+
+      let forkSvg = '';
+      if (labState.forkMode === 'aero') {
+        forkSvg = `
+          <g filter="url(#softShadow)">
+            <!-- Espiga / Caixa de direção superior -->
+            <rect x="577" y="136" width="22" height="16" rx="3" fill="#1e293b" stroke="#090d16" stroke-width="2" transform="rotate(17 588 144)" />
+            <rect x="580" y="128" width="16" height="8" rx="2" fill="#334155" stroke="#090d16" stroke-width="1.6" transform="rotate(17 588 132)" />
+            <!-- Lâmina orgânica ENVE Aero Carbon com curvatura aerodinâmica contínua -->
+            <path d="M 594 218
+                     C 608 214, 622 222, 628 244
+                     C 636 276, 650 315, 666 358
+                     C 668 364, 662 368, 655 365
+                     C 644 358, 632 316, 616 266
+                     C 608 242, 598 228, 594 218 Z"
+                  fill="url(#tubeCylGrad)" stroke="#090d16" stroke-width="2.4" />
+            <!-- Brilho especular orgânico na lâmina -->
+            <path d="M 614 234 C 626 268, 640 310, 656 352" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="3.2" stroke-linecap="round" />
+            <!-- Trama de carbono visível na ponta do garfo -->
+            <path d="M 632 292 L 646 288 L 664 352 L 652 356 Z" fill="url(#carbonWeave)" opacity="0.65" />
+            <!-- Dropout & Eixo passante Thru-Axle usinado -->
+            <circle cx="660" cy="360" r="10" fill="#1e293b" stroke="#090d16" stroke-width="2.2" />
+            <circle cx="660" cy="360" r="5" fill="#94a3b8" />
+            <circle cx="660" cy="360" r="2.2" fill="#090d16" />
+          </g>
+        `;
+      } else if (labState.forkMode === 'kashima') {
+        forkSvg = `
+          <g filter="url(#softShadow)">
+            <!-- Coroa CNC usinada + Dial Azul de Trava FIT4 -->
+            <path d="M 592 212 L 626 218 L 623 233 L 589 227 Z" fill="#1e293b" stroke="#090d16" stroke-width="2.2" />
+            <rect x="612" y="206" width="12" height="9" rx="2.5" fill="#0284c7" stroke="#090d16" stroke-width="1.6" transform="rotate(14 618 210)" />
+            <!-- Bengalas Douradas Kashima Coat -->
+            <path d="M 601 228 L 619 231 L 637 294 L 621 297 Z" fill="url(#kashimaProGrad)" stroke="#090d16" stroke-width="2" />
+            <line x1="612" y1="234" x2="628" y2="290" stroke="rgba(255,255,255,0.55)" stroke-width="2.5" stroke-linecap="round" />
+            <!-- Anel de Sag vermelho -->
+            <line x1="612" y1="262" x2="629" y2="259" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round" />
+            <!-- Arco (Bridge) 3D -->
+            <path d="M 622 292 Q 649 276, 646 304" fill="none" stroke="#f97316" stroke-width="9" stroke-linecap="round" />
+            <path d="M 622 292 Q 649 276, 646 304" fill="none" stroke="#090d16" stroke-width="2.2" stroke-linecap="round" />
+            <!-- Retentores SKF pretos -->
+            <rect x="617" y="290" width="26" height="10" rx="3" fill="#090d16" stroke="#475569" stroke-width="1.5" transform="rotate(-14 630 295)" />
+            <!-- Canelas Step-Cast Laranja Factory -->
+            <path d="M 620 299 L 642 295 L 668 360 C 668 366, 656 368, 650 362 L 620 299 Z" fill="url(#foxOrangeGrad)" stroke="#090d16" stroke-width="2.3" />
+            <line x1="631" y1="304" x2="654" y2="354" stroke="rgba(255,255,255,0.38)" stroke-width="2.5" stroke-linecap="round" />
+            <text x="641" y="334" text-anchor="middle" fill="#090d16" font-family="'Chakra Petch'" font-weight="700" font-size="9.5" transform="rotate(66 641 334)">FOX 32</text>
+            <circle cx="660" cy="360" r="10" fill="#1e293b" stroke="#090d16" stroke-width="2.2" />
+            <circle cx="660" cy="360" r="4.5" fill="#fbbf24" />
+          </g>
+        `;
+      }
+
+      document.getElementById('stage-svg-pro').innerHTML = `
+        <svg viewBox="0 0 880 500" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="tubeCylGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="${c}" />
+              <stop offset="28%" stop-color="${c}" />
+              <stop offset="62%" stop-color="${d}" />
+              <stop offset="100%" stop-color="#090d16" />
+            </linearGradient>
+            <linearGradient id="downTubeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${c}" />
+              <stop offset="55%" stop-color="${c}" />
+              <stop offset="100%" stop-color="${d}" />
+            </linearGradient>
+            <linearGradient id="kashimaProGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#92400e" />
+              <stop offset="35%" stop-color="#fde68a" />
+              <stop offset="68%" stop-color="#d97706" />
+              <stop offset="100%" stop-color="#78350f" />
+            </linearGradient>
+            <linearGradient id="foxOrangeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#fb923c" />
+              <stop offset="55%" stop-color="#ea580c" />
+              <stop offset="100%" stop-color="#9a3412" />
+            </linearGradient>
+            <pattern id="carbonWeave" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="8" height="8" fill="#0f172a" />
+              <rect width="4" height="4" fill="#1e293b" />
+              <rect x="4" y="4" width="4" height="4" fill="#334155" />
+            </pattern>
+            <filter id="softShadow" x="-10%" y="-10%" width="120%" height="120%">
+              <feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#000000" flood-opacity="0.45" />
+            </filter>
+          </defs>
+
+          <!-- Cavalete minimalista -->
+          <g opacity="0.8">
+            <line x1="398" y1="366" x2="398" y2="452" stroke="#334155" stroke-width="9" stroke-linecap="round" />
+            <line x1="398" y1="448" x2="338" y2="458" stroke="#475569" stroke-width="7" stroke-linecap="round" />
+            <line x1="398" y1="448" x2="458" y2="458" stroke="#475569" stroke-width="7" stroke-linecap="round" />
+          </g>
+
+          <!-- QUADRO MONOBLOCO CONTÍNUO (ZERO BOLINHAS COLADAS — CURVAS BÉZIER REAIS!) -->
+          <g filter="url(#softShadow)">
+            <!-- Triângulo traseiro esculpido (Dropped Seatstays + Chainstays orgânicos) -->
+            <path d="M 216 355
+                     C 265 352, 325 349, 392 346
+                     L 398 370
+                     C 332 372, 272 368, 218 364
+                     C 210 363, 209 356, 216 355 Z"
+                  fill="url(#tubeCylGrad)" stroke="#090d16" stroke-width="2.4" />
+
+            <path d="M 218 352
+                     C 266 306, 310 264, 351 224
+                     L 359 235
+                     C 318 276, 272 318, 224 358 Z"
+                  fill="url(#tubeCylGrad)" stroke="#090d16" stroke-width="2.2" />
+
+            <!-- Triângulo principal MONOBLOCO FUNDIDO (Top Tube + Head Tube Speed Sniffer + Down Tube + Seat Tube) -->
+            <path d="M 332 166
+                     C 334 156, 350 156, 366 158
+                     C 435 164, 512 162, 578 153
+                     C 590 151, 602 153, 608 160
+                     C 614 168, 619 194, 622 214
+                     C 623 223, 614 230, 604 234
+                     C 548 268, 480 318, 424 366
+                     C 412 376, 392 376, 384 364
+                     C 374 334, 355 258, 332 166 Z
+                     M 366 184
+                     C 380 242, 395 298, 405 334
+                     C 462 290, 526 244, 582 212
+                     C 580 198, 577 186, 574 178
+                     C 510 185, 434 188, 366 184 Z"
+                  fill="url(#downTubeGrad)" fill-rule="evenodd" stroke="#090d16" stroke-width="2.6" stroke-linejoin="round" />
+
+            <!-- Overlay sutil de textura de fibra de carbono no movimento central e head tube -->
+            <path d="M 384 334 C 392 318, 428 318, 434 348 C 426 374, 388 375, 384 354 Z" fill="url(#carbonWeave)" opacity="${isDarkPaint ? 0.55 : 0.2}" />
+
+            <!-- Brilhos especulares de estúdio (dão volume cilíndrico 3D real nos tubos) -->
+            <path d="M 360 163 C 432 169, 510 167, 588 158" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="3.2" stroke-linecap="round" />
+            <path d="M 426 346 C 482 302, 540 258, 598 223" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="3" stroke-linecap="round" />
+            <path d="M 343 176 L 386 344" fill="none" stroke="rgba(255,255,255,0.26)" stroke-width="2.6" stroke-linecap="round" />
+            <path d="M 234 358 C 282 356, 334 354, 382 352" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="2.2" stroke-linecap="round" />
+
+            <!-- Movimento central (BB T47 usinado real) -->
+            <circle cx="404" cy="356" r="15" fill="#111827" stroke="#475569" stroke-width="2.4" />
+            <circle cx="404" cy="356" r="9.5" fill="#05080f" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4 2" />
+
+            <!-- Gancheira traseira UDH real -->
+            <path d="M 208 352 L 226 352 L 228 370 L 214 374 Z" fill="#1e293b" stroke="#090d16" stroke-width="2" />
+            <circle cx="218" cy="359" r="5.5" fill="#94a3b8" stroke="#090d16" stroke-width="1.8" />
+
+            <!-- Abraçadeira integrada do canote -->
+            <rect x="331" y="158" width="22" height="8" rx="2.5" fill="#0f172a" stroke="#64748b" stroke-width="1.4" transform="rotate(-14 342 162)" />
+
+            <!-- Logotipo S-WORKS / SPECIALIZED ao longo do tubo inferior -->
+            <g transform="translate(506, 286) rotate(-37)">
+              <text x="0" y="4" text-anchor="middle" fill="${decalColor}" font-family="'Chakra Petch'" font-weight="700" font-size="14" letter-spacing="3.5">S-WORKS</text>
+            </g>
+          </g>
+
+          <!-- GARFO ENCAIXADO -->
+          ${forkSvg}
+        </svg>
+      `;
+    }
+
+    // ========================================================================
+    // 2. MOTOR IMAGENS HD EM CAMADAS (PNG TRANSPARENTE + MÁSCARA DE PINTURA)
+    // ========================================================================
+    const hdFrameTint = document.getElementById('hd-frame-tint');
+    const hdForkLayer = document.getElementById('hd-fork-layer');
+    const hdForkTint = document.getElementById('hd-fork-tint');
+    const hdStatus = document.getElementById('hd-status-chip');
+
+    function renderHdLayers() {
+      const isWhite = labState.colorHex === '#f1f5f9';
+      hdFrameTint.style.backgroundColor = labState.colorHex;
+      hdFrameTint.style.opacity = isWhite ? '0.08' : '0.88';
+
+      if (labState.forkMode === 'none') {
+        hdForkLayer.classList.add('hidden-fork');
+        hdStatus.textContent = '✨ Camada 1: Quadro HD recortado (pronto para encaixar o Garfo)';
+      } else {
+        hdForkLayer.classList.remove('hidden-fork');
+        const forkColor = labState.forkMode === 'kashima' ? '#f97316' : labState.colorHex;
+        hdForkTint.style.backgroundColor = forkColor;
+        hdForkTint.style.opacity = forkColor === '#f1f5f9' ? '0.08' : '0.88';
+        hdStatus.textContent = '✨ 2 Camadas PNG HD encaixadas + Pintura Multiply em tempo real';
+      }
+    }
+
+    // ========================================================================
+    // 3. MOTOR 3D REAL INTERATIVO (THREE.JS + PBR METÁLICO + GIRO 360° LIVRE)
+    // ========================================================================
+    const threeContainer = document.getElementById('stage-threejs');
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(
+      34,
+      threeContainer.clientWidth / threeContainer.clientHeight,
+      0.1,
+      100
+    );
+    camera.position.set(0.3, 0.4, 3.6);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(threeContainer.clientWidth, threeContainer.clientHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.25;
+    threeContainer.insertBefore(renderer.domElement, threeContainer.firstChild);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.target.set(0.05, 0.15, 0);
+    controls.minDistance = 1.5;
+    controls.maxDistance = 6.5;
+
+    // Iluminação de estúdio 3 pontos (Key Light, Rim Light ciano e Fill Light âmbar)
+    scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+    keyLight.position.set(3, 5, 4);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.4);
+    rimLight.position.set(-4, 2, -3);
+    scene.add(rimLight);
+
+    const warmLight = new THREE.PointLight(0xf59e0b, 1.2, 12);
+    warmLight.position.set(2, -1, 3);
+    scene.add(warmLight);
+
+    // Piso circular de garagem / plataforma giratória 3D
+    const floorGeo = new THREE.CylinderGeometry(1.75, 1.82, 0.06, 64);
+    const floorMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.6, roughness: 0.25 });
+    const floor = new THREE.Mesh(floorGeo, floorMat);
+    floor.position.set(0.05, -0.82, 0);
+    scene.add(floor);
+
+    const ringGeo = new THREE.RingGeometry(1.55, 1.62, 64);
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b, side: THREE.DoubleSide, transparent: true, opacity: 0.55 });
+    const ring = new THREE.Mesh(ringGeo, ringMat);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.set(0.05, -0.785, 0);
+    scene.add(ring);
+
+    // Materiais PBR reais
+    const framePaintMat = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color(labState.colorHex),
+      metalness: 0.35,
+      roughness: 0.22,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.08
+    });
+    const darkCarbonMat = new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.3, roughness: 0.45 });
+    const metalMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.88, roughness: 0.22 });
+    const kashimaMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.92, roughness: 0.14 });
+    const foxOrangeMat = new THREE.MeshPhysicalMaterial({ color: 0xea580c, metalness: 0.25, roughness: 0.2, clearcoat: 1.0 });
+    const blueLockMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.8, roughness: 0.2 });
+
+    function makeTubeBetween(p1, p2, rTop, rBottom, mat, scaleZ = 0.68) {
+      const v1 = new THREE.Vector3(...p1);
+      const v2 = new THREE.Vector3(...p2);
+      const dir = new THREE.Vector3().subVectors(v2, v1);
+      const len = dir.length();
+      const geo = new THREE.CylinderGeometry(rTop, rBottom, len, 20);
+      geo.scale(1, 1, scaleZ); // perfil aerodinâmico ovalizado 3D!
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.copy(v1).add(v2).multiplyScalar(0.5);
+      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+      return mesh;
+    }
+
+    const bikeRoot = new THREE.Group();
+    scene.add(bikeRoot);
+
+    // Coordenadas reais do S-Works Tarmac SL8 convertidas para metros 3D
+    const BB = [0, -0.35, 0];
+    const REAR_L = [-0.82, -0.22, -0.11];
+    const REAR_R = [-0.82, -0.22, 0.11];
+    const SEAT_TOP = [-0.26, 0.56, 0];
+    const SEAT_DROP = [-0.19, 0.34, 0];
+    const HEAD_TOP = [0.76, 0.58, 0];
+    const HEAD_BOT = [0.84, 0.30, 0];
+    const FRONT_L = [1.06, -0.22, -0.09];
+    const FRONT_R = [1.06, -0.22, 0.09];
+
+    // Quadro 3D completo (tubos aero + triângulo traseiro duplo esq/dir em 3D!)
+    const frameGroup = new THREE.Group();
+    frameGroup.add(makeTubeBetween(BB, HEAD_BOT, 0.056, 0.052, framePaintMat, 0.65));     // Down Tube Aero
+    frameGroup.add(makeTubeBetween(SEAT_TOP, HEAD_TOP, 0.044, 0.036, framePaintMat, 0.72)); // Top Tube
+    frameGroup.add(makeTubeBetween(BB, SEAT_TOP, 0.04, 0.048, framePaintMat, 0.68));        // Seat Tube
+    frameGroup.add(makeTubeBetween(HEAD_BOT, HEAD_TOP, 0.052, 0.056, framePaintMat, 0.92)); // Head Tube
+
+    // Chainstays 3D (esquerdo e direito!)
+    frameGroup.add(makeTubeBetween([0, -0.35, -0.06], REAR_L, 0.02, 0.034, framePaintMat, 0.8));
+    frameGroup.add(makeTubeBetween([0, -0.35, 0.06], REAR_R, 0.02, 0.034, framePaintMat, 0.8));
+
+    // Dropped Seatstays 3D (esquerdo e direito!)
+    frameGroup.add(makeTubeBetween([SEAT_DROP[0], SEAT_DROP[1], -0.03], REAR_L, 0.015, 0.02, framePaintMat, 0.85));
+    frameGroup.add(makeTubeBetween([SEAT_DROP[0], SEAT_DROP[1], 0.03], REAR_R, 0.015, 0.02, framePaintMat, 0.85));
+
+    // Movimento central cilíndrico usinado 3D
+    const bbShell = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.16, 24), framePaintMat);
+    bbShell.rotation.x = Math.PI / 2;
+    bbShell.position.set(...BB);
+    frameGroup.add(bbShell);
+
+    const bbCore = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.175, 24), darkCarbonMat);
+    bbCore.rotation.x = Math.PI / 2;
+    bbCore.position.set(...BB);
+    frameGroup.add(bbCore);
+
+    // Eixo traseiro 3D
+    const rearAxle = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.25, 16), metalMat);
+    rearAxle.rotation.x = Math.PI / 2;
+    rearAxle.position.set(-0.82, -0.22, 0);
+    frameGroup.add(rearAxle);
+
+    bikeRoot.add(frameGroup);
+
+    // Grupo do Garfo 3D (reconstruído conforme seleção Aero vs Fox Kashima)
+    const forkGroup3D = new THREE.Group();
+    bikeRoot.add(forkGroup3D);
+
+    function rebuildFork3D() {
+      while (forkGroup3D.children.length > 0) forkGroup3D.remove(forkGroup3D.children[0]);
+      if (labState.forkMode === 'none') return;
+
+      const crownL = [HEAD_BOT[0] + 0.01, HEAD_BOT[1] - 0.02, -0.075];
+      const crownR = [HEAD_BOT[0] + 0.01, HEAD_BOT[1] - 0.02, 0.075];
+
+      // Coroa 3D
+      const crown = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.06, 0.18), labState.forkMode === 'kashima' ? darkCarbonMat : framePaintMat);
+      crown.position.set(HEAD_BOT[0] + 0.01, HEAD_BOT[1] - 0.01, 0);
+      forkGroup3D.add(crown);
+
+      if (labState.forkMode === 'aero') {
+        forkGroup3D.add(makeTubeBetween(crownL, FRONT_L, 0.022, 0.044, framePaintMat, 0.55));
+        forkGroup3D.add(makeTubeBetween(crownR, FRONT_R, 0.022, 0.044, framePaintMat, 0.55));
+      } else {
+        // Suspensão Fox 32 Step-Cast Kashima 3D!
+        const midL = [(crownL[0] + FRONT_L[0]) * 0.48, (crownL[1] + FRONT_L[1]) * 0.48, -0.085];
+        const midR = [(crownR[0] + FRONT_R[0]) * 0.48, (crownR[1] + FRONT_R[1]) * 0.48, 0.085];
+
+        // Dial azul de trava no topo
+        const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.03, 16), blueLockMat);
+        dial.position.set(HEAD_BOT[0] + 0.01, HEAD_BOT[1] + 0.03, 0.065);
+        forkGroup3D.add(dial);
+
+        // Bengalas Douradas Kashima
+        forkGroup3D.add(makeTubeBetween(crownL, midL, 0.026, 0.026, kashimaMat, 1));
+        forkGroup3D.add(makeTubeBetween(crownR, midR, 0.026, 0.026, kashimaMat, 1));
+
+        // Canelas Laranja Factory
+        forkGroup3D.add(makeTubeBetween(midL, FRONT_L, 0.03, 0.036, foxOrangeMat, 1));
+        forkGroup3D.add(makeTubeBetween(midR, FRONT_R, 0.03, 0.036, foxOrangeMat, 1));
+
+        // Arco estabilizador 3D conectando esquerda e direita
+        const arch = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.045, 0.19), foxOrangeMat);
+        arch.position.set(midL[0] + 0.045, midL[1] + 0.01, 0);
+        forkGroup3D.add(arch);
+      }
+
+      // Eixo passante dianteiro 3D
+      const frontAxle = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.21, 16), metalMat);
+      frontAxle.rotation.x = Math.PI / 2;
+      frontAxle.position.set(1.06, -0.22, 0);
+      forkGroup3D.add(frontAxle);
+    }
+
+    rebuildFork3D();
+
+    let autoSpin = true;
+    function animate3D() {
+      requestAnimationFrame(animate3D);
+      if (autoSpin) {
+        bikeRoot.rotation.y += 0.005;
+      }
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate3D();
+
+    // Botões de câmera 3D
+    document.getElementById('btn-3d-side').addEventListener('click', () => {
+      autoSpin = false;
+      bikeRoot.rotation.y = 0;
+      camera.position.set(0.05, 0.18, 3.4);
+      controls.target.set(0.05, 0.12, 0);
+    });
+    document.getElementById('btn-3d-angle').addEventListener('click', () => {
+      autoSpin = false;
+      bikeRoot.rotation.y = 0.55;
+      camera.position.set(1.1, 0.55, 3.1);
+      controls.target.set(0.05, 0.12, 0);
+    });
+    document.getElementById('btn-3d-spin').addEventListener('click', () => {
+      autoSpin = !autoSpin;
+    });
+
+    window.addEventListener('resize', () => {
+      if (!threeContainer.clientWidth) return;
+      camera.aspect = threeContainer.clientWidth / threeContainer.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(threeContainer.clientWidth, threeContainer.clientHeight);
+    });
+
+    // ========================================================================
+    // SINCRONIZAÇÃO GLOBAL DE CORES & GARFO ENTRE OS 3 MOTORES
+    // ========================================================================
+    function syncAllEngines() {
+      renderSvgPro();
+      renderHdLayers();
+      framePaintMat.color.set(labState.colorHex);
+      rebuildFork3D();
+    }
+
+    document.querySelectorAll('#global-swatches .swatch').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#global-swatches .swatch').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        labState.colorHex = btn.dataset.hex;
+        labState.colorDark = btn.dataset.dark;
+        syncAllEngines();
+      });
+    });
+
+    const forkBtns = {
+      none: document.getElementById('btn-fork-none'),
+      aero: document.getElementById('btn-fork-aero'),
+      kashima: document.getElementById('btn-fork-kashima')
+    };
+    Object.entries(forkBtns).forEach(([mode, btn]) => {
+      btn.addEventListener('click', () => {
+        Object.values(forkBtns).forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        labState.forkMode = mode;
+        syncAllEngines();
+      });
+    });
+
+    syncAllEngines();
+  </script>
+</body>
+</html>

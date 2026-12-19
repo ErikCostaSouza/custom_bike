@@ -1,0 +1,235 @@
+{
+  "frames": {
+    "tarmac_sl8": {
+      "rawFile": "tarmac_sl8.jpg",
+      "scaleRef": {
+        "anchorA": "rearAxle",
+        "anchorB": "bottomBracket",
+        "realDistanceMm": 410
+      },
+      "anchors": {
+        "rearAxle": { "x": 0.032, "y": 0.798 },
+        "bottomBracket": { "x": 0.483, "y": 0.935 },
+        "seatClamp": { "x": 0.362, "y": 0.132 },
+        "headTop": { "x": 0.924, "y": 0.025 },
+        "headBottom": { "x": 0.958, "y": 0.285 }
+      }
+    },
+    "cervelo_s5": {
+      "rawFile": "cervelo_s5.jpg",
+      "scaleRef": {
+        "anchorA": "rearAxle",
+        "anchorB": "bottomBracket",
+        "realDistanceMm": 405
+      },
+      "anchors": {
+        "rearAxle": { "x": 0.030, "y": 0.805 },
+        "bottomBracket": { "x": 0.482, "y": 0.932 },
+        "seatClamp": { "x": 0.315, "y": 0.125 },
+        "headTop": { "x": 0.922, "y": 0.025 },
+        "headBottom": { "x": 0.962, "y": 0.395 }
+      }
+    },
+    "canyon_grail_cf": {
+      "rawFile": "canyon_grail_cf.jpg",
+      "scaleRef": {
+        "anchorA": "rearAxle",
+        "anchorB": "bottomBracket",
+        "realDistanceMm": 425
+      },
+      "anchors": {
+        "rearAxle": { "x": 0.030, "y": 0.805 },
+        "bottomBracket": { "x": 0.478, "y": 0.942 },
+        "seatClamp": { "x": 0.345, "y": 0.160 },
+        "headTop": { "x": 0.938, "y": 0.025 },
+        "headBottom": { "x": 0.968, "y": 0.245 }
+      }
+    },
+    "specialized_chisel_mtb": {
+      "rawFile": "specialized_chisel_mtb.jpg",
+      "scaleRef": {
+        "anchorA": "rearAxle",
+        "anchorB": "bottomBracket",
+        "realDistanceMm": 432
+      },
+      "anchors": {
+        "rearAxle": { "x": 0.055, "y": 0.765 },
+        "bottomBracket": { "x": 0.464, "y": 0.945 },
+        "seatClamp": { "x": 0.372, "y": 0.205 },
+        "headTop": { "x": 0.948, "y": 0.020 },
+        "headBottom": { "x": 0.972, "y": 0.215 }
+      }
+    }
+  },
+  "forks": {
+    "enve_aero_road": {
+      "rawFile": "enve_aero_road.jpg",
+      "cropSteererRatio": 0.31,
+      "naturalAngleDeg": 75.6,
+      "scaleRef": {
+        "anchorA": "crownMount",
+        "anchorB": "frontAxle",
+        "realDistanceMm": 370
+      },
+      "anchors": {
+        "crownMount": { "x": 0.21, "y": 0.075 },
+        "frontAxle": { "x": 0.88, "y": 0.958 }
+      }
+    },
+    "rockshox_rudy_xplr": {
+      "rawFile": "rockshox_rudy_xplr.jpg",
+      "cropSteererRatio": 0.18,
+      "naturalAngleDeg": 73.0,
+      "scaleRef": {
+        "anchorA": "crownMount",
+        "anchorB": "frontAxle",
+        "realDistanceMm": 435
+      },
+      "anchors": {
+        "crownMount": { "x": 0.15, "y": 0.042 },
+        "frontAxle": { "x": 0.90, "y": 0.965 }
+      }
+    },
+    "fox_32_kashima": {
+      "rawFile": "fox_32_kashima.jpg",
+      "cropSteererRatio": 0.12,
+      "naturalAngleDeg": 60.3,
+      "scaleRef": {
+        "anchorA": "crownMount",
+        "anchorB": "frontAxle",
+        "realDistanceMm": 495
+      },
+      "anchors": {
+        "crownMount": { "x": 0.11, "y": 0.042 },
+        "frontAxle": { "x": 0.945, "y": 0.955 }
+      }
+    }
+  },
+  "handlebars": {
+    "drop_aero": {
+      "rawFile": "drop_aero.jpg",
+      "scaleRef": { "widthMm": 260 },
+      "anchors": {
+        "stemClamp": { "x": 0.078, "y": 0.365 }
+      }
+    },
+    "drop_flare": {
+      "rawFile": "drop_flare.jpg",
+      "scaleRef": { "widthMm": 268 },
+      "anchors": {
+        "stemClamp": { "x": 0.082, "y": 0.425 }
+      }
+    },
+    "flat_urban": {
+      "rawFile": "flat_urban.png",
+      "scaleRef": { "widthMm": 210 },
+      "anchors": {
+        "stemClamp": { "x": 0.115, "y": 0.605 }
+      }
+    }
+  },
+  "wheels": {
+    "carbon_aero55": {
+      "rawFile": "carbon_aero55.png",
+      "scaleRef": { "outerDiameterMm": 690 },
+      "anchors": {
+        "centerHub": { "x": 0.500, "y": 0.500 }
+      }
+    },
+    "trispoke_carbon": {
+      "rawFile": "trispoke_carbon.jpg",
+      "scaleRef": { "outerDiameterMm": 690 },
+      "anchors": {
+        "centerHub": { "x": 0.500, "y": 0.500 }
+      }
+    },
+    "gravel_heavy": {
+      "rawFile": "gravel_heavy.png",
+      "scaleRef": { "outerDiameterMm": 706 },
+      "anchors": {
+        "centerHub": { "x": 0.500, "y": 0.500 }
+      }
+    }
+  },
+  "saddles": {
+    "saddle_carbon": {
+      "rawFile": "saddle_carbon.png",
+      "scaleRef": { "widthMm": 268 },
+      "anchors": {
+        "postInsert": { "x": 0.625, "y": 0.835 }
+      }
+    },
+    "saddle_gel": {
+      "rawFile": "saddle_gel.png",
+      "scaleRef": { "widthMm": 274 },
+      "anchors": {
+        "postInsert": { "x": 0.625, "y": 0.835 }
+      }
+    },
+    "saddle_brooks": {
+      "rawFile": "saddle_brooks.png",
+      "scaleRef": { "widthMm": 278 },
+      "anchors": {
+        "postInsert": { "x": 0.625, "y": 0.835 }
+      }
+    }
+  },
+  "drivetrains": {
+    "shimano_road": {
+      "rawFile": "shimano_road.jpg",
+      "scaleRef": {
+        "anchorA": "bbCenter",
+        "anchorB": "pedalSpindle",
+        "realDistanceMm": 172.5
+      },
+      "anchors": {
+        "bbCenter": { "x": 0.445, "y": 0.500 },
+        "pedalSpindle": { "x": 0.928, "y": 0.885 }
+      }
+    },
+    "sram_gravel": {
+      "rawFile": "sram_gravel.jpg",
+      "scaleRef": {
+        "anchorA": "bbCenter",
+        "anchorB": "pedalSpindle",
+        "realDistanceMm": 172.5
+      },
+      "anchors": {
+        "bbCenter": { "x": 0.325, "y": 0.505 },
+        "pedalSpindle": { "x": 0.935, "y": 0.892 }
+      }
+    }
+  },
+  "brakes": {
+    "disc_hydro_pro": {
+      "rawFile": "disc_hydro_pro.png",
+      "scaleRef": { "outerDiameterMm": 160 },
+      "anchors": {
+        "axleCenter": { "x": 0.500, "y": 0.500 }
+      }
+    }
+  },
+  "pedals": {
+    "pedal_road_clipless": {
+      "rawFile": "pedal_road_clipless.png",
+      "scaleRef": { "widthMm": 96 },
+      "anchors": {
+        "spindleMount": { "x": 0.500, "y": 0.500 }
+      }
+    },
+    "pedal_gravel_spd": {
+      "rawFile": "pedal_gravel_spd.png",
+      "scaleRef": { "widthMm": 86 },
+      "anchors": {
+        "spindleMount": { "x": 0.500, "y": 0.500 }
+      }
+    },
+    "pedal_flat_cnc": {
+      "rawFile": "pedal_flat_cnc.png",
+      "scaleRef": { "widthMm": 106 },
+      "anchors": {
+        "spindleMount": { "x": 0.500, "y": 0.500 }
+      }
+    }
+  }
+}

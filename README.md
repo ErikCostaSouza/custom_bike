@@ -1,101 +1,131 @@
-# 🚲 VELOCUSTOM — Oficina Interativa & SaaS de Bikes Personalizadas
+# 🚲 VELOCUSTOM — SaaS Multi-Tenant Serverless (AWS Lambda, DynamoDB, S3, SQS, Terraform & LocalStack)
 
-O **VELOCUSTOM** é uma plataforma web interativa (**Point & Click**) para configuração, personalização e comercialização de bicicletas sob medida — inspirada na experiência visual e sonora das oficinas de customização de jogos como *GTA V (Los Santos Customs)*.
+O **VELOCUSTOM** é uma plataforma **Vertical SaaS Multi-Tenant** e oficina interativa (**Point & Click**) para configuração, personalização e comercialização de bicicletas sob medida — inspirada na experiência visual e sonora das oficinas de customização de jogos como *GTA V (Los Santos Customs)*.
 
-O projeto combina uma **Oficina Interativa em Tempo Real**, **Garagem Pessoal com Ficha Técnica Completa** e um **Painel Administrativo** com **Gestão de Inventário de Peças** e **Central de Pedidos / Chamados (Ordens de Serviço)**.
-
----
-
-## ✨ O que o Projeto Faz (Funcionalidades)
-
-### 1. Seleção Guiada de Categoria ("Customize sua Bike")
-Ao clicar em **Customize sua Bike**, o usuário responde qual plataforma base deseja montar:
-- **Bike de Estrada (Speed / Aero)**: geometria agressiva, quadro esculpido aerodinâmico, guidão drop e pneus de baixa resistência ao rolamento.
-- **Bike p/ Ir pro Trabalho (Urbana / Commuter)**: geometria ergonômica e confortável, guidão flat/urbano, pneus antifuro com faixa refletiva e opção de kit urbano (para-lamas, bagageiro e farol).
-- **Gravel (All-Road / Aventura)**: versatilidade entre asfalto e terra, pneus cravudos largos, guidão flare e suporte para bolsas de *bikepacking*.
+O projeto foi arquitetado em modelo **100% Serverless Cloud-Native (AWS)**, utilizando **Docker + LocalStack + Terraform** para permitir desenvolvimento e testes locais com **custo zero** antes do deploy na AWS real.
 
 ---
 
-### 2. Oficina Interativa (4 Modelos Pré-Feitos + Edição na Mesma Oficina)
-Dentro da oficina com cenário de garagem mecânica estilizado:
-- **Navegação entre 4 Modelos Pré-Montados (`❮` e `❯`)**:
-  Cada categoria conta com 4 configurações prontas:
-  1. **Equilibrado (Meio Termo)**
-  2. **Mais Leve (Superleggera)**
-  3. **Mais Barato (Custo-Benefício)**
-  4. **Mais Confortável (Endurance / Ergonomia)**
-- **Modo Editar Modelo (Reaproveitando a Mesma Oficina)**:
-  Ao clicar em **🔧 Editar Modelo**, a mesma oficina libera a customização completa sobre o modelo escolhido:
-  - **Calibragem Rápida por Prioridades**: ajuste em tempo real de **Peso**, **Preço**, **Conforto** e **Manutenção**, recalculando automaticamente a melhor combinação de peças do catálogo.
-  - **Customização Point & Click Peça por Peça**: clique diretamente sobre qualquer parte da bicicleta (ou nos botões rápidos) para trocar equipamentos, marcas e cores de:
-    - Quadro & Garfo (pintura principal + cor dos decalques)
-    - Rodas & Aros (perfil baixo em alumínio, carbono aero 55mm, tri-spoke 3 pás ou gravel reforçada)
-    - Pneus (slick, tanwall bege, cravudo gravel ou urbano antifuro refletivo)
-    - Guidão & Cockpit (drop aero, flare gravel, flat urbano ou bullhorn)
-    - Selim & Canote (carbon racing, gel anatômico ou couro clássico com rebites)
-    - Transmissão & Freios (Shimano 105 2x12, SRAM Rival eTap AXS 1x12 ou Shimano CUES Urbano)
-    - Acessórios & Kits (visual limpo, garrafas + GPS, kit urbano commuter ou bolsas bikepacking)
-  - **Atualizar Modelo Base ou Salvar na Garagem**: permite atualizar o próprio preset do modelo ou salvar a criação na Garagem e gerar um pedido.
+## 📚 Documentação Central & Handoff
+
+Para facilitar a evolução contínua do projeto, a documentação está dividida em 3 guias dedicados dentro da pasta [`docs/`](./docs/):
+
+1. 🤝 **[Handoff & Próximos Passos (`docs/HANDOFF.md`)](./docs/HANDOFF.md)** — Resumo executivo do que já foi construído e checklist das próximas fases (LocalStack, Auth/Multi-Tenant, Analytics e Deploy AWS).
+2. 📝 **[Backlog de Melhorias & Ideias (`docs/BACKLOG_MELHORIAS.md`)](./docs/BACKLOG_MELHORIAS.md)** — Caderno vivo onde você pode anotar novas ideias, melhorias visuais e features para implementarmos nas próximas sessões.
+3. 📐 **[Diagramas de Arquitetura (`docs/ARQUITETURA.md`)](./docs/ARQUITETURA.md)** — Diagramas Mermaid detalhados da infraestrutura Docker + LocalStack + Terraform, fluxo de eventos `SQS -> Lambda -> DynamoDB/S3` e modelagem de dados Multi-Tenant.
 
 ---
 
-### 3. Câmera Interativa: Giro 180° e Zoom com o Mouse
-- **Girar Bike em 180° (`0°` a `180°`)**: botão dedicado (ou tecla `R`) e controle deslizante contínuo que alterna entre a visualização do **Lado Direito (Transmissão: coroa, corrente, cassete e câmbio)** e do **Lado Esquerdo (Freios a Disco: rotores e pinças)**.
-- **Zoom & Pan**: aproximação suave com a roda do mouse (`scroll`) focada no cursor, arraste livre do palco (`pan`) e foco automático na peça selecionada.
+## 🏗️ Arquitetura Serverless AWS (LocalStack & Produção)
+
+```
+[ Navegador / Frontend SaaS ]
+       │
+       ▼
+[ Amazon API Gateway / Lambda Function URL ]
+       │
+       ▼
+[ AWS Lambda: velocustom-api-handler (Python 3.11 + Boto3) ]
+   ├──► [ Amazon DynamoDB ] (4 Tabelas On-Demand / Multi-Tenant por tenantId)
+   │       ├── velocustom-tenants  (Oficinas / Bike Shops assinantes do SaaS)
+   │       ├── velocustom-catalog  (Catálogo de peças, preços e estoque por oficina)
+   │       ├── velocustom-garage   (Bikes customizadas salvas pelos clientes)
+   │       └── velocustom-orders   (Ordens de Serviço #OS e faturamento)
+   │
+   ├──► [ Amazon S3: velocustom-saas-assets ]
+   │       └── Armazena fichas técnicas JSON/SVG de bikes e Ordens de Serviço
+   │
+   └──► [ Amazon SQS: velocustom-orders-queue ] (+ Dead Letter Queue)
+           │
+           ▼ (Event Source Mapping / Gatilho Assíncrono)
+        [ AWS Lambda: velocustom-order-worker ]
+           └── Dá baixa automática no estoque das 7 peças no DynamoDB e gera recibo no S3
+```
 
 ---
 
-### 4. Aba da Garagem (`Minha Garagem`)
-- Armazena todas as bicicletas montadas pelo usuário (`localStorage`).
-- **Inspeção de Ficha Técnica Completa**: ao clicar em qualquer bike salva na Garagem, abre o painel detalhado de **Especificações da Bike** na própria tela da Garagem (sem redirecionar de volta para a oficina), exibindo:
-  - Visualização da bike com giro 180°
-  - Peso total em `kg`, valor total em `R$` e barras de performance
-  - Especificações técnicas individuais das **7 peças instaladas** (SKU, fabricante, material, peso em gramas, cor e notas de manutenção)
-  - Botão para **Enviar Pedido / Abrir Chamado** diretamente para o Admin.
+## 🚀 Como Subir Tudo com Docker + LocalStack + Terraform
+
+Você só precisa ter o **Docker Desktop** aberto. Não é necessário instalar o Terraform nem a AWS CLI no Windows, pois o próprio `docker-compose.yml` inclui o container oficial do **Terraform** que provisiona tudo automaticamente no **LocalStack**!
+
+### 1. Subir o Ambiente Completo
+No terminal, na pasta raiz do projeto, execute:
+
+```bash
+docker compose up -d
+```
+
+O que acontece automaticamente:
+1. **`velocustom-localstack`**: Sobe na porta `4566` emulando `dynamodb`, `s3`, `sqs`, `lambda`, `apigateway`, `iam`, `sts` e `logs`.
+2. **`velocustom-terraform`**: Aguarda o LocalStack ficar pronto, empacota as 2 funções Lambda em `.zip`, executa `terraform init` e `terraform apply -auto-approve`, cria as 4 tabelas do DynamoDB, o bucket S3, a fila SQS, o API Gateway e grava os endpoints gerados em `cloud-config.json` / `cloud-config.js`.
+3. **`velocustom-web`**: Sobe o servidor web na porta `8080` conectado ao API Gateway / Lambda do LocalStack.
+
+### 2. Acessar o SaaS
+Abra no navegador:
+👉 **[http://localhost:8080](http://localhost:8080)**
+
+Na barra superior (**SAAS MULTI-TENANT**):
+- Troque entre as oficinas clientes (`VeloCustom Flagship SP`, `Gravel Lab & Adventure PR`, `Carioca Commuter Bike Shop RJ`) ou clique em **`+ Nova Oficina`** para provisionar um novo tenant no DynamoDB.
+- Clique em **`☁️ Painel AWS / LocalStack & Terraform`** para inspecionar em tempo real as tabelas do DynamoDB e os recibos gerados no bucket S3 pelo Worker Lambda + SQS.
 
 ---
 
-### 5. Painel Admin (Duas Abas de Gestão)
+## 🛠️ Comandos Úteis para Estudar LocalStack & Terraform
 
-#### 📦 Aba 1: Inventário de Peças
-- Visão geral com KPIs de **Peças Cadastradas**, **Unidades em Estoque**, **Marcas Parceiras** e **Ticket Médio por Peça**.
-- Filtro por categoria e busca textual por nome, fabricante, código SKU ou material.
-- Ao clicar em qualquer peça, exibe a **Ficha de Especificações Técnicas** completa ao lado.
-- Modal para **Cadastrar Nova Peça** diretamente no catálogo da oficina.
+Com os containers rodando, você pode inspecionar os recursos AWS criados dentro do LocalStack diretamente pelo terminal:
 
-#### 📋 Aba 2: Pedidos & Vendas (Chamados / Ordens de Serviço)
-- **Painel de Vendas ("Quanto Vendeu")**:
-  - **Faturamento Total de Pedidos**: soma em `R$` de todas as vendas e ticket médio por bike.
-  - **Faturamento Concluído (Feitos)**: receita total dos pedidos já finalizados.
-  - **Chamados em Aberto (Fila da Oficina)** vs. **Chamados Encerrados (`Feito`)**.
-- **Sistema de Chamados (Ordens de Serviço `#OS`)**:
-  - Cada pedido funciona como um **chamado de montagem** com cliente, data de abertura, modelo da bike, peso, valor da venda e checklist das 7 peças personalizadas.
-  - Botão **"✓ Marcar como Feito (Encerrar Pedido)"**: conclui a Ordem de Serviço, registra o horário de encerramento e encerra o chamado.
+### Listar as Tabelas do DynamoDB no LocalStack
+```bash
+docker exec -it velocustom-localstack awslocal dynamodb list-tables
+```
+
+### Consultar as Oficinas (Tenants) salvas no DynamoDB
+```bash
+docker exec -it velocustom-localstack awslocal dynamodb scan --table-name velocustom-tenants
+```
+
+### Listar as Funções AWS Lambda criadas pelo Terraform
+```bash
+docker exec -it velocustom-localstack awslocal lambda list-functions
+```
+
+### Ver os Recibos de Pedidos (`#OS`) salvos no Bucket S3
+```bash
+docker exec -it velocustom-localstack awslocal s3 ls s3://velocustom-saas-assets/orders/ --recursive
+```
+
+### Ver as Filas SQS criadas
+```bash
+docker exec -it velocustom-localstack awslocal sqs list-queues
+```
 
 ---
 
-## 🚀 Próximos Passos (Roadmap de Engenharia de Dados / Vertical SaaS)
+## ☁️ Como Subir para a AWS Real Gastando Quase Nada (Free Tier)
 
-- **Pipeline de Catálogo & Preços (Medallion Architecture — Bronze / Silver / Gold)**: ingestão automatizada de preços, disponibilidade de estoque e pesos reais de fornecedores de peças.
-- **Clickstream & Telemetria de Customização**: rastreamento de eventos de interação na oficina para análise de conversão, elasticidade de preço e combinações de peças mais desejadas.
-- **Motor Analítico de Compatibilidade e TCO (*Total Cost of Ownership*)**: cálculo de custo por grama reduzida (`R$/g`) e estimativa de custo de manutenção por quilômetro rodado.
+Toda a infraestrutura em `infra/terraform/main.tf` foi desenhada para caber no **AWS Free Tier / Pay-Per-Request**:
+- **DynamoDB**: configurado com `billing_mode = "PAY_PER_REQUEST"` (25 GB gratuitos + cobrança apenas por requisição; se ninguém acessar, o custo é **US$ 0,00**).
+- **AWS Lambda**: 1 milhão de requisições gratuitas por mês para sempre.
+- **Amazon SQS**: 1 milhão de requisições gratuitas por mês.
+- **Amazon S3**: 5 GB gratuitos no Free Tier.
 
----
-
-## 🛠️ Como Executar Localmente
-
-O projeto utiliza HTML5, CSS3 e JavaScript puro (Vanilla ES6+) com renderização vetorial paramétrica (SVG) em tempo real e Web Audio API — sem necessidade de instalação de dependências externas:
-
-1. Clone o repositório:
-   ```bash
-   git clone https://github.com/ErikCostaSouza/custom_bike.git
-   ```
-2. Abra o arquivo `index.html` diretamente no navegador (ou utilize uma extensão como *Live Server* no VS Code).
+Quando quiser apontar o Terraform para a sua conta AWS real em vez do LocalStack:
+```bash
+terraform -chdir=infra/terraform apply -var="use_localstack=false"
+```
 
 ---
 
 ## 📁 Estrutura de Arquivos
 
-- `index.html` — Estrutura das telas (Início, Quiz de Tipo, Oficina Interativa, Minha Garagem e Painel Admin com abas de Inventário e Pedidos/Chamados).
-- `styles.css` — Estilização completa da interface, cenário de oficina mecânica com blur, cards de chamados, garagem e animações.
-- `app.js` — Motor gráfico SVG paramétrico da bike, solver de prioridades (*Peso, Preço, Conforto e Manutenção*), controle de câmera 180°/zoom, persistência de Garagem, Inventário e gestão de Chamados/Pedidos.
+- `index.html` — Interface SaaS Multi-Tenant (Barra Cloud/Tenant, Hero, Quiz, Oficina Point & Click, Garagem, Admin e Painel Cloud AWS).
+- `styles.css` — Estilização completa da oficina, cards e barra Multi-Tenant.
+- `app.js` — Motor gráfico SVG paramétrico da bike, solver de prioridades e cliente Cloud integrado ao API Gateway / Lambda.
+- `docker-compose.yml` — Orquestração do LocalStack, Terraform Provisioner e Gateway Web.
+- `backend/lambdas/api_handler/handler.py` — Função AWS Lambda principal da API Multi-Tenant (`DynamoDB`, `S3` e `SQS`).
+- `backend/lambdas/order_worker/handler.py` — Função AWS Lambda acionada por gatilho `SQS` para baixa automática de estoque no `DynamoDB` e geração de recibo no `S3`.
+- `backend/dev_gateway.py` — Servidor web local (`:8080`) com roteamento reverso para o API Gateway do LocalStack.
+- `infra/terraform/` — Infraestrutura como Código (`provider.tf`, `variables.tf`, `main.tf`, `outputs.tf`).
+- `etl/` — Pipeline **ETL Medallion (`Bronze → Silver → Gold → DynamoDB`)** para ingestão e validação de geometrias reais de **Quadros e Garfos** (`python etl/run_pipeline.py`), gerando o bundle `etl-catalog-data.js`.
+- `docs/` — Documentação de engenharia ([`HANDOFF.md`](./docs/HANDOFF.md), [`BACKLOG_MELHORIAS.md`](./docs/BACKLOG_MELHORIAS.md) e [`ARQUITETURA.md`](./docs/ARQUITETURA.md)).
+- `.agents/skills/` — Skills customizadas do repositório (`velocustom-localstack-ops` e `velocustom-handoff`) para automação de diagnóstico no LocalStack e continuidade entre sessões.

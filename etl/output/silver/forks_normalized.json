@@ -1,0 +1,392 @@
+[
+  {
+    "id": "enve_aero_road",
+    "sku": "VC-FRK-ENVE",
+    "categoryId": "garfo",
+    "brand": "ENVE",
+    "name": "Aero Road Disc Carbon",
+    "desc": "Lâminas perfiladas em túnel de vento feitas em carbono monocoque para máxima precisão em alta velocidade.",
+    "price": 1650,
+    "weightGrams": 375,
+    "weightKg": 0.38,
+    "stock": 10,
+    "material": "Carbono Monocoque HM",
+    "categoryStyle": "aero",
+    "forkStyle": "aero_blade",
+    "steererStandard": "tapered_1_5",
+    "brakeMount": "flat_mount",
+    "maxTireMm": 32,
+    "dimensions": "Axle-to-Crown 370mm • Rake/Offset 43mm • Rígido • Pneu até 32mm",
+    "geometry": {
+      "axleToCrownMm": 370.0,
+      "rakeMm": 43.0,
+      "travelMm": 0.0
+    },
+    "compatibility": "Quadros Estrada / Speed Aero",
+    "maintenanceNotes": "Rígido sem partes móveis; inspecionar caixa de direção semestralmente.",
+    "scores": {
+      "weight": 89,
+      "price": 70,
+      "comfort": 62,
+      "maintenance": 92
+    },
+    "stats": {
+      "speed": 12,
+      "weight": 14,
+      "comfort": 4,
+      "terrain": 2
+    },
+    "etlSource": "enve_official_geo_2026"
+  },
+  {
+    "id": "pinarello_onda_fork",
+    "sku": "VC-FRK-ONDA",
+    "categoryId": "garfo",
+    "brand": "PINARELLO",
+    "name": "ONDA Wave Carbon Fork",
+    "desc": "O icônico garfo italiano com curvatura ondulada em S que combina estabilidade direcional com absorção de micro-vibrações.",
+    "price": 1890,
+    "weightGrams": 385,
+    "weightKg": 0.39,
+    "stock": 6,
+    "material": "Carbono TorayCa T1100 1K",
+    "categoryStyle": "aero",
+    "forkStyle": "onda_wave",
+    "steererStandard": "tapered_1_5",
+    "brakeMount": "flat_mount",
+    "maxTireMm": 32,
+    "dimensions": "Axle-to-Crown 370mm • Rake/Offset 43mm • Rígido • Pneu até 32mm",
+    "geometry": {
+      "axleToCrownMm": 370.0,
+      "rakeMm": 43.0,
+      "travelMm": 0.0
+    },
+    "compatibility": "Quadros Estrada / Pinarello / Speed",
+    "maintenanceNotes": "Aletas ForkFlap reduzem turbulência na pinça do freio a disco.",
+    "scores": {
+      "weight": 89,
+      "price": 65,
+      "comfort": 62,
+      "maintenance": 92
+    },
+    "stats": {
+      "speed": 12,
+      "weight": 14,
+      "comfort": 4,
+      "terrain": 2
+    },
+    "etlSource": "pinarello_official_geo_2026"
+  },
+  {
+    "id": "cervelo_bayonet_aero",
+    "sku": "VC-FRK-BAYO",
+    "categoryId": "garfo",
+    "brand": "CERVÉLO",
+    "name": "Bayonet V-Aero Integrated",
+    "desc": "Garfo de lâmina profunda estilo baioneta que integra diretamente à frente do head tube para corte aerodinâmico extremo.",
+    "price": 1950,
+    "weightGrams": 410,
+    "weightKg": 0.41,
+    "stock": 5,
+    "material": "Carbono Ultra-High Modulus",
+    "categoryStyle": "aero",
+    "forkStyle": "aero_bayonet",
+    "steererStandard": "bayonet_aero",
+    "brakeMount": "flat_mount",
+    "maxTireMm": 34,
+    "dimensions": "Axle-to-Crown 368mm • Rake/Offset 45mm • Rígido • Pneu até 34mm",
+    "geometry": {
+      "axleToCrownMm": 368.0,
+      "rakeMm": 45.0,
+      "travelMm": 0.0
+    },
+    "compatibility": "Quadros Aero Sprint / Speed",
+    "maintenanceNotes": "Cabeamento 100% interno pela frente da espiga.",
+    "scores": {
+      "weight": 88,
+      "price": 63,
+      "comfort": 62,
+      "maintenance": 92
+    },
+    "stats": {
+      "speed": 12,
+      "weight": 14,
+      "comfort": 4,
+      "terrain": 2
+    },
+    "etlSource": "cervelo_official_geo_2026"
+  },
+  {
+    "id": "cannondale_delta_carbon",
+    "sku": "VC-FRK-DELT",
+    "categoryId": "garfo",
+    "brand": "CANNONDALE",
+    "name": "Delta Steerer Carbon Aero",
+    "desc": "Coroa integrada e espiga triangular Delta que libera espaço interno para cabos sem engrossar a frente da bike.",
+    "price": 1480,
+    "weightGrams": 395,
+    "weightKg": 0.4,
+    "stock": 9,
+    "material": "Carbono Hi-MOD",
+    "categoryStyle": "aero",
+    "forkStyle": "aero_blade",
+    "steererStandard": "tapered_1_5",
+    "brakeMount": "flat_mount",
+    "maxTireMm": 34,
+    "dimensions": "Axle-to-Crown 372mm • Rake/Offset 45mm • Rígido • Pneu até 34mm",
+    "geometry": {
+      "axleToCrownMm": 372.0,
+      "rakeMm": 45.0,
+      "travelMm": 0.0
+    },
+    "compatibility": "Quadros Estrada / All-Road",
+    "maintenanceNotes": "Excelente rigidez lateral para sprints fora do selim.",
+    "scores": {
+      "weight": 88,
+      "price": 73,
+      "comfort": 62,
+      "maintenance": 92
+    },
+    "stats": {
+      "speed": 12,
+      "weight": 14,
+      "comfort": 4,
+      "terrain": 2
+    },
+    "etlSource": "cannondale_official_geo_2026"
+  },
+  {
+    "id": "enve_adventure_gravel",
+    "sku": "VC-FRK-ADV3",
+    "categoryId": "garfo",
+    "brand": "ENVE",
+    "name": "Adventure Gravel 3-Bolt Carbon",
+    "desc": "Garfo gravel de expedição com 3 parafusos laterais de carga (anything cage), clearance até 50mm e flip-chip de rake.",
+    "price": 1590,
+    "weightGrams": 485,
+    "weightKg": 0.48,
+    "stock": 11,
+    "material": "Carbono Reforçado Adventure",
+    "categoryStyle": "gravel",
+    "forkStyle": "gravel_3bolt",
+    "steererStandard": "tapered_1_5",
+    "brakeMount": "flat_mount",
+    "maxTireMm": 50,
+    "dimensions": "Axle-to-Crown 398mm • Rake/Offset 49mm • Rígido • Pneu até 50mm",
+    "geometry": {
+      "axleToCrownMm": 398.0,
+      "rakeMm": 49.0,
+      "travelMm": 0.0
+    },
+    "compatibility": "Quadros Gravel / Expedição / Bikepacking",
+    "maintenanceNotes": "Passagem interna pronta para dínamo de cubo dianteiro.",
+    "scores": {
+      "weight": 84,
+      "price": 71,
+      "comfort": 86,
+      "maintenance": 92
+    },
+    "stats": {
+      "speed": 6,
+      "weight": 8,
+      "comfort": 12,
+      "terrain": 14
+    },
+    "etlSource": "enve_official_geo_2026"
+  },
+  {
+    "id": "ritchey_wcs_gravel",
+    "sku": "VC-FRK-RITC",
+    "categoryId": "garfo",
+    "brand": "RITCHEY",
+    "name": "WCS Carbon Adventure Gravel",
+    "desc": "Leveza e conformidade vertical clássica da Ritchey para longos estradões de terra sem cansar os braços.",
+    "price": 1240,
+    "weightGrams": 445,
+    "weightKg": 0.45,
+    "stock": 13,
+    "material": "Fibra de Carbono Monocoque",
+    "categoryStyle": "gravel",
+    "forkStyle": "gravel_clean",
+    "steererStandard": "tapered_1_5",
+    "brakeMount": "flat_mount",
+    "maxTireMm": 48,
+    "dimensions": "Axle-to-Crown 395mm • Rake/Offset 48mm • Rígido • Pneu até 48mm",
+    "geometry": {
+      "axleToCrownMm": 395.0,
+      "rakeMm": 48.0,
+      "travelMm": 0.0
+    },
+    "compatibility": "Quadros Gravel / All-Road",
+    "maintenanceNotes": "Instalação simples e alta resistência a vibrações contínuas.",
+    "scores": {
+      "weight": 86,
+      "price": 78,
+      "comfort": 86,
+      "maintenance": 92
+    },
+    "stats": {
+      "speed": 6,
+      "weight": 8,
+      "comfort": 12,
+      "terrain": 14
+    },
+    "etlSource": "ritchey_official_geo_2026"
+  },
+  {
+    "id": "columbus_futura_cross",
+    "sku": "VC-FRK-COLU",
+    "categoryId": "garfo",
+    "brand": "COLUMBUS",
+    "name": "Futura Cross+ Curvado",
+    "desc": "Clássico fabricante italiano de tubos: lâminas levemente curvadas com sistema de offset ajustável (47mm / 52mm).",
+    "price": 1320,
+    "weightGrams": 475,
+    "weightKg": 0.47,
+    "stock": 8,
+    "material": "Carbono Toray T700S & HFM",
+    "categoryStyle": "gravel",
+    "forkStyle": "curved_classic",
+    "steererStandard": "tapered_1_5",
+    "brakeMount": "flat_mount",
+    "maxTireMm": 47,
+    "dimensions": "Axle-to-Crown 395mm • Rake/Offset 47mm • Rígido • Pneu até 47mm",
+    "geometry": {
+      "axleToCrownMm": 395.0,
+      "rakeMm": 47.0,
+      "travelMm": 0.0
+    },
+    "compatibility": "Quadros Gravel / Estrada Clássica / Urbano",
+    "maintenanceNotes": "Sistema multi-rake permite ajustar agilidade vs estabilidade.",
+    "scores": {
+      "weight": 84,
+      "price": 76,
+      "comfort": 86,
+      "maintenance": 92
+    },
+    "stats": {
+      "speed": 6,
+      "weight": 8,
+      "comfort": 12,
+      "terrain": 14
+    },
+    "etlSource": "columbus_official_geo_2026"
+  },
+  {
+    "id": "cannondale_city_alloy",
+    "sku": "VC-FRK-CITY",
+    "categoryId": "garfo",
+    "brand": "CANNONDALE",
+    "name": "City Alloy Straight Blade",
+    "desc": "Garfo reto em alumínio 6061 indestrutível para o trânsito urbano, com furação pronta para para-lamas e bagageiro frontal.",
+    "price": 580,
+    "weightGrams": 710,
+    "weightKg": 0.71,
+    "stock": 20,
+    "material": "Alumínio 6061 Hidroformado",
+    "categoryStyle": "urbano",
+    "forkStyle": "urban_straight",
+    "steererStandard": "tapered_1_5",
+    "brakeMount": "flat_mount",
+    "maxTireMm": 42,
+    "dimensions": "Axle-to-Crown 400mm • Rake/Offset 45mm • Rígido • Pneu até 42mm",
+    "geometry": {
+      "axleToCrownMm": 400.0,
+      "rakeMm": 45.0,
+      "travelMm": 0.0
+    },
+    "compatibility": "Quadros Urbanos / Trabalho / Custo-Benefício",
+    "maintenanceNotes": "Zero manutenção periódica; suporta impactos urbanos severos.",
+    "scores": {
+      "weight": 72,
+      "price": 92,
+      "comfort": 78,
+      "maintenance": 98
+    },
+    "stats": {
+      "speed": 6,
+      "weight": 8,
+      "comfort": 4,
+      "terrain": 2
+    },
+    "etlSource": "cannondale_official_geo_2026"
+  },
+  {
+    "id": "rockshox_rudy_xplr",
+    "sku": "VC-FRK-RUDY",
+    "categoryId": "garfo",
+    "brand": "ROCKSHOX",
+    "name": "Rudy Ultimate XPLR Air 40mm",
+    "desc": "Suspensão pneumática projetada para Gravel com 40mm de curso, bengalas de 30mm pretas, arco rígido e trava Charger Race Day.",
+    "price": 2650,
+    "weightGrams": 1240,
+    "weightKg": 1.24,
+    "stock": 6,
+    "material": "Coroa Alumínio CNC + Bengalas 30mm Fast Black",
+    "categoryStyle": "suspensao",
+    "forkStyle": "suspension_gravel",
+    "steererStandard": "tapered_1_5",
+    "brakeMount": "flat_mount",
+    "maxTireMm": 50,
+    "dimensions": "Axle-to-Crown 435mm • Rake/Offset 45mm • Curso 40mm • Pneu até 50mm",
+    "geometry": {
+      "axleToCrownMm": 435.0,
+      "rakeMm": 45.0,
+      "travelMm": 40.0
+    },
+    "compatibility": "Quadros Gravel / Urbano Conforto",
+    "maintenanceNotes": "Revisão básica de retentores a cada 50-100h; calibragem de ar conforme peso do ciclista.",
+    "scores": {
+      "weight": 46,
+      "price": 49,
+      "comfort": 98,
+      "maintenance": 64
+    },
+    "stats": {
+      "speed": -2,
+      "weight": -4,
+      "comfort": 20,
+      "terrain": 20
+    },
+    "etlSource": "sram_rockshox_geo_2026"
+  },
+  {
+    "id": "fox_32_kashima",
+    "sku": "VC-FRK-FOX32",
+    "categoryId": "garfo",
+    "brand": "FOX RACING SHOX",
+    "name": "32 Step-Cast Factory Kashima 100mm",
+    "desc": "Suspensão de competição MTB/XC com o icônico revestimento dourado Kashima Coat, canelas Step-Cast ultraleves e trava FIT4.",
+    "price": 3950,
+    "weightGrams": 1387,
+    "weightKg": 1.39,
+    "stock": 4,
+    "material": "Magnésio Step-Cast + Bengalas Alumínio Kashima Coat",
+    "categoryStyle": "suspensao",
+    "forkStyle": "suspension_kashima",
+    "steererStandard": "tapered_1_5",
+    "brakeMount": "post_mount",
+    "maxTireMm": 60,
+    "dimensions": "Axle-to-Crown 495mm • Rake/Offset 44mm • Curso 100mm • Pneu até 60mm",
+    "geometry": {
+      "axleToCrownMm": 495.0,
+      "rakeMm": 44.0,
+      "travelMm": 100.0
+    },
+    "compatibility": "Quadros MTB Hardtail / Terra Pesada",
+    "maintenanceNotes": "Revestimento Kashima reduz atrito; revisão anual de óleo e selos SKF.",
+    "scores": {
+      "weight": 42,
+      "price": 24,
+      "comfort": 98,
+      "maintenance": 64
+    },
+    "stats": {
+      "speed": -2,
+      "weight": -4,
+      "comfort": 20,
+      "terrain": 20
+    },
+    "etlSource": "fox_official_geo_2026"
+  }
+]

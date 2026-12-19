@@ -1,0 +1,110 @@
+services:
+  # ==========================================================================
+  # 1. LOCALSTACK — Emulador Local da AWS (DynamoDB, S3, SQS, Lambda, APIGW)
+  # ==========================================================================
+  localstack:
+    container_name: velocustom-localstack
+    image: localstack/localstack:3.7
+    ports:
+      - "4566:4566"            # Porta principal (Edge Port) de todos os serviços AWS
+      - "4510-4559:4510-4559"  # Portas de serviços externos do LocalStack
+    environment:
+      - SERVICES=dynamodb,s3,sqs,lambda,apigateway,iam,sts,logs
+      - DEFAULT_REGION=us-east-1
+      - AWS_DEFAULT_REGION=us-east-1
+      - DOCKER_HOST=unix:///var/run/docker.sock
+      - LAMBDA_EXECUTOR=local
+    volumes:
+      - "./.localstack-data:/var/lib/localstack"
+      - "/var/run/docker.sock:/var/run/docker.sock"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4566/_localstack/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # ==========================================================================
+  # 2. TERRAFORM (IaC) — Provisiona automaticamente tabelas, S3, SQS e Lambdas
+  # ==========================================================================
+  terraform-provisioner:
+    container_name: velocustom-terraform
+    image: hashicorp/terraform:1.9
+    depends_on:
+      localstack:
+        condition: service_healthy
+    working_dir: /workspace/infra/terraform
+    volumes:
+      - "./:/workspace"
+    environment:
+      - TF_VAR_use_localstack=true
+      - TF_VAR_localstack_endpoint=http://localstack:4566
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+      - AWS_DEFAULT_REGION=us-east-1
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        echo "🚀 [Terraform] Inicializando providers AWS e Archive..."
+        terraform init -input=false
+        echo "⚡ [Terraform] Aplicando infraestrutura Serverless no LocalStack..."
+        terraform apply -auto-approve -input=false
+        API_ID=$$(terraform output -raw api_gateway_id)
+        API_URL=$$(terraform output -raw api_gateway_localstack_url)
+        FN_URL=$$(terraform output -raw lambda_function_url)
+        cat <<EOF > /workspace/cloud-config.json
+        {
+          "provider": "LocalStack + Terraform",
+          "region": "us-east-1",
+          "localstackEndpoint": "http://localhost:4566",
+          "apiGatewayId": "$${API_ID}",
+          "apiGatewayUrl": "$${API_URL}",
+          "lambdaFunctionUrl": "$${FN_URL}",
+          "tables": {
+            "tenants": "velocustom-tenants",
+            "catalog": "velocustom-catalog",
+            "garage": "velocustom-garage",
+            "orders": "velocustom-orders"
+          },
+          "s3Bucket": "velocustom-saas-assets",
+          "sqsQueue": "velocustom-orders-queue"
+        }
+        EOF
+        cat <<EOF > /workspace/cloud-config.js
+        window.VELOCUSTOM_CLOUD_CONFIG = {
+          provider: "LocalStack + Terraform",
+          region: "us-east-1",
+          localstackEndpoint: "http://localhost:4566",
+          apiGatewayId: "$${API_ID}",
+          apiGatewayUrl: "$${API_URL}",
+          lambdaFunctionUrl: "$${FN_URL}",
+          tables: {
+            tenants: "velocustom-tenants",
+            catalog: "velocustom-catalog",
+            garage: "velocustom-garage",
+            orders: "velocustom-orders"
+          },
+          s3Bucket: "velocustom-saas-assets",
+          sqsQueue: "velocustom-orders-queue"
+        };
+        EOF
+        echo "✅ [Terraform] Infraestrutura provisionada com sucesso! API Gateway URL: $${API_URL}"
+
+  # ==========================================================================
+  # 3. FRONTEND & GATEWAY WEB — Interface SaaS acessível em http://localhost:8080
+  # ==========================================================================
+  velocustom-web:
+    container_name: velocustom-web
+    image: python:3.11-alpine
+    depends_on:
+      localstack:
+        condition: service_healthy
+    working_dir: /workspace
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
+      - LOCALSTACK_ENDPOINT=http://localstack:4566
+      - AWS_REGION=us-east-1
+    volumes:
+      - "./:/workspace"
+    command: ["python", "backend/dev_gateway.py"]

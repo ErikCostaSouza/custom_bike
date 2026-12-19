@@ -1,0 +1,13 @@
+# LocalStack & Docker volumes
+.localstack-data/
+
+# Terraform state & build artifacts
+infra/terraform/.terraform/
+infra/terraform/.terraform.lock.hcl
+infra/terraform/.build/
+infra/terraform/*.tfstate
+infra/terraform/*.tfstate.*
+
+# Python bytecode
+__pycache__/
+*.py[cod]

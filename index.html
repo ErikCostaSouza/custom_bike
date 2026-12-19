@@ -10,6 +10,48 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- ================= BARRA GLOBAL SAAS MULTI-TENANT & AWS LOCALSTACK ================= -->
+  <div id="saas-cloud-bar" class="saas-cloud-bar">
+    <div class="saas-bar-left">
+      <span class="saas-pill-badge">SAAS MULTI-TENANT</span>
+      <label class="saas-tenant-label" for="saas-tenant-select">
+        <span>🏪 Oficina Ativa:</span>
+        <select id="saas-tenant-select" class="saas-tenant-select">
+          <option value="oficina-matriz-sp">VeloCustom Flagship SP (ENTERPRISE)</option>
+          <option value="gravel-lab-cwb">Gravel Lab &amp; Adventure PR (PRO)</option>
+          <option value="urban-hub-rj">Carioca Commuter Bike Shop RJ (STARTER)</option>
+        </select>
+      </label>
+      <button id="btn-new-tenant-quick" class="btn-saas-mini" title="Cadastrar nova oficina cliente no SaaS">
+        + Nova Oficina
+      </button>
+
+      <div class="saas-bar-divider"></div>
+
+      <label class="saas-tenant-label" for="saas-role-select" title="Alterar visão de acesso nas páginas (Cliente, Operador ou Admin)">
+        <span>👁️ Visão / Perfil:</span>
+        <select id="saas-role-select" class="saas-role-select role-admin">
+          <option value="cliente">👤 Cliente (Ciclista / Comprador)</option>
+          <option value="operador">🔧 Operador (Mecânico / Fila #OS &amp; Estoque)</option>
+          <option value="admin" selected>👑 Admin (Dono da Oficina / Completo)</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="saas-bar-right">
+      <div id="cloud-status-indicator" class="cloud-status-indicator offline" title="Status da conexão com LocalStack (AWS Lambda + DynamoDB + S3 + SQS)">
+        <span class="cloud-dot"></span>
+        <span id="cloud-status-text">Verificando LocalStack (Lambda + DynamoDB)...</span>
+      </div>
+      <a href="visual-lab.html" class="btn-saas-mini" style="text-decoration: none;" title="Comparar ao vivo: SVG Orgânico Pro vs Imagens HD em Camadas vs 3D Three.js">
+        🧪 Lab Visual (3 Motores)
+      </a>
+      <button id="btn-open-cloud-modal" class="btn-saas-cloud">
+        ☁️ Painel AWS / LocalStack &amp; Terraform
+      </button>
+    </div>
+  </div>
+
   <!-- ================= TELA 1: HERO / LANDING PAGE ================= -->
   <section id="hero-screen" class="screen active">
     <div class="hero-backdrop">
@@ -37,20 +79,23 @@
 
     <div class="hero-content">
       <div class="hero-Left">
-        <span class="eyebrow">CUSTOM SHOP // GARAGEM DIGITAL</span>
-        <h1>SUA BIKE, DO SEU JEITO.<br /><span>PEÇA POR PEÇA.</span></h1>
+        <span class="eyebrow">CUSTOM SHOP // MONTAGEM PASSO A PASSO</span>
+        <h1>SUA BIKE, DO ZERO.<br /><span>PEÇA POR PEÇA.</span></h1>
         <p class="hero-description">
-          Entre na nossa oficina interativa. Navegue pelos <strong>4 modelos pré-feitos</strong> com as setas na oficina (Meio Termo, Mais Leve, Mais Barato e Mais Confortável), clique em <strong>Editar Modelo</strong> para customizar peça por peça na mesma oficina e consulte as especificações completas na sua <strong>Garagem</strong>.
+          Uma experiência minimalista de oficina digital. Comece escolhendo o <strong>Quadro</strong> e veja sua bike ganhar vida em <strong>8 etapas guiadas</strong> — Garfo, Guidão, Rodas &amp; Pneus, Selim &amp; Canote, Grupo de Marchas, Freios e Pedais. Prefere agilidade? Você também pode partir de um modelo pronto a qualquer momento.
         </p>
 
         <div class="hero-actions">
           <button id="btn-start-custom" class="btn-primary-gta">
             <span class="btn-icon">🔧</span>
-            <span class="btn-label">CUSTOMIZE SUA BIKE</span>
+            <span class="btn-label">MONTAR MINHA BIKE</span>
             <span class="btn-arrow">→</span>
           </button>
+          <button id="btn-hero-presets" class="btn-secondary-hero">
+            ⚡ Modelos Prontos
+          </button>
           <button id="btn-hero-garage" class="btn-secondary-hero">
-            🏎️ Ver Minha Garagem
+            🏎️ Minha Garagem
           </button>
           <button id="btn-hero-inventory" class="btn-secondary-hero">
             📋 Inventário (Admin)
@@ -59,47 +104,48 @@
 
         <div class="hero-features">
           <div class="feature-pill">
-            <strong>⬅️➡️ 4 Modelos na Oficina</strong>
-            <span>Meio Termo, Mais Leve, Mais Barato e Confortável</span>
+            <strong>🧩 8 Etapas Progressivas</strong>
+            <span>Quadro → Garfo → Guidão → Rodas → Selim → Grupo → Freios → Pedais</span>
           </div>
           <div class="feature-pill">
-            <strong>🔧 Editar na Mesma Oficina</strong>
-            <span>Clique em Editar Modelo para liberar o Point &amp; Click</span>
+            <strong>🎯 Oficina Minimalista</strong>
+            <span>Cada peça se encaixa em tempo real com zoom e giro 180°</span>
           </div>
           <div class="feature-pill">
             <strong>🏎️ Garagem c/ Ficha Técnica</strong>
-            <span>Clique na bike salva para ver todas as especificações</span>
+            <span>Salve sua criação, consulte as 8 peças e gere o pedido #OS</span>
           </div>
         </div>
       </div>
 
-      <div class="hero-preview-card" id="hero-preview-trigger" title="Clique para começar a customizar">
+      <div class="hero-preview-card" id="hero-preview-trigger" title="Clique para começar a montar sua bike do zero">
         <div class="preview-header">
           <span class="live-dot"></span>
-          <span>PRÉVIA DA OFICINA</span>
+          <span>OFICINA INTERATIVA // 8 ETAPAS</span>
         </div>
         <div id="hero-bike-preview" class="hero-bike-container"></div>
         <div class="preview-footer">
-          <span>Clique para escolher o tipo de bike e entrar na oficina</span>
+          <span>Clique para começar escolhendo o Quadro na oficina</span>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ================= TELA 2: QUIZ / PERGUNTAS INICIAIS ================= -->
+  <!-- ================= TELA 2 (OPCIONAL): MODAL DE MODELOS PRONTOS ================= -->
   <section id="quiz-modal" class="modal-overlay hidden" aria-hidden="true">
     <div class="quiz-container">
       <div class="quiz-top-bar">
-        <div class="quiz-step-badge">PERGUNTA 01 / 01</div>
+        <div class="quiz-step-badge">ATALHO OPCIONAL // MODELOS PRONTOS</div>
         <div class="quiz-top-actions">
+          <button id="btn-quiz-start-scratch" class="btn-workshop-nav">🧩 Montar do Zero (Passo a Passo)</button>
           <button id="btn-quiz-go-home" class="btn-workshop-nav">🏠 Voltar ao Início</button>
           <button id="btn-close-quiz" class="btn-icon-only" title="Fechar">✕</button>
         </div>
       </div>
 
       <div class="quiz-header">
-        <h2>QUAL TIPO VOCÊ QUER?</h2>
-        <p>Escolha a plataforma base para entrar na oficina. Cada categoria conta com 4 modelos pré-montados para você escolher e editar.</p>
+        <h2>PREFERE COMEÇAR DE UM MODELO PRONTO?</h2>
+        <p>Escolha uma plataforma base com as 8 peças já montadas. Cada estilo possui 4 configurações prontas (Meio Termo, Mais Leve, Mais Barato e Mais Confortável) totalmente editáveis.</p>
       </div>
 
       <div class="bike-type-grid">
@@ -151,7 +197,7 @@
     </div>
   </section>
 
-  <!-- ================= TELA 3: OFICINA DE CUSTOMIZAÇÃO (REAPROVEITADA PARA OS 4 MODELOS E EDIÇÃO) ================= -->
+  <!-- ================= TELA 3: OFICINA DE CUSTOMIZAÇÃO (PASSO A PASSO MINIMALISTA + EDIÇÃO LIVRE + MODELOS PRONTOS) ================= -->
   <section id="workshop-screen" class="screen">
     <!-- Barra Superior da Oficina -->
     <header class="workshop-topbar">
@@ -159,12 +205,15 @@
         <button id="btn-back-home" class="btn-workshop-nav" title="Voltar para a tela inicial">
           <span>🏠</span> Início
         </button>
-        <button id="btn-back-type" class="btn-workshop-nav" title="Trocar tipo de bike">
-          <span>⇄</span> Trocar Tipo
+        <button id="btn-restart-wizard" class="btn-workshop-nav" title="Recomeçar montagem do zero pelo Quadro">
+          <span>↺</span> Do Zero
+        </button>
+        <button id="btn-back-type" class="btn-workshop-nav btn-presets-optional" title="Ou prefere começar de um modelo pronto?">
+          <span>⚡</span> Modelos Prontos
         </button>
         <div class="current-bike-title">
-          <span class="shop-tag" id="workshop-mode-badge">OFICINA // SELEÇÃO DE MODELO</span>
-          <h2 id="workshop-bike-name">BIKE DE ESTRADA</h2>
+          <span class="shop-tag" id="workshop-mode-badge">MONTAGEM GUIADA // PASSO 1 DE 8</span>
+          <h2 id="workshop-bike-name">SUA BIKE DO ZERO</h2>
         </div>
       </div>
 
@@ -187,9 +236,12 @@
         <button id="btn-AutoFocus" class="btn-tool active" title="Aproximar câmera automaticamente ao clicar numa peça">
           🎯 Foco: ON
         </button>
+        <button id="btn-toggle-blueprint" class="btn-tool active" title="Mostrar cotas reais de geometria (Stack, Reach, HTA, ATC, Rake) vindas do ETL">
+          📐 Cotas: ON
+        </button>
         <div class="price-box">
-          <span class="price-label">VALOR DO PROJETO</span>
-          <strong id="total-price">R$ 6.490</strong>
+          <span class="price-label">VALOR MONTADO</span>
+          <strong id="total-price">R$ 0</strong>
         </div>
         <button id="btn-finish-build" class="btn-finish-gta">
           💾 SALVAR NA GARAGEM ✓
@@ -198,29 +250,29 @@
     </header>
 
     <div class="workshop-main">
-      <!-- MENU LATERAL DA OFICINA (REAPROVEITADO ENTRE MODO 4 MODELOS E MODO EDITAR MODELO) -->
+      <!-- MENU LATERAL DA OFICINA (PASSO A PASSO MINIMALISTA / EDIÇÃO LIVRE / MODELOS PRONTOS) -->
       <aside class="gta-menu-panel">
         <!-- Seletor de Modo na mesma Oficina -->
         <div class="workshop-mode-tabs">
-          <button id="tab-mode-models" class="mode-tab active">
-            <span class="step-num">1</span> 4 Modelos Base
-            <small>Meio Termo, Leve, Barato, Conforto</small>
+          <button id="tab-mode-wizard" class="mode-tab active">
+            <span class="step-num">1</span> Passo a Passo
+            <small>Quadro → Pedais (8 Etapas)</small>
           </button>
           <button id="tab-mode-edit" class="mode-tab">
-            <span class="step-num">2</span> Editar Modelo
-            <small>Prioridades &amp; Peça por Peça</small>
+            <span class="step-num">2</span> Visão Livre
+            <small>Prioridades &amp; Todas as Peças</small>
           </button>
         </div>
 
         <div class="gta-menu-banner">
           <div class="banner-title">
-            <span id="menu-banner-sub" class="banner-sub">OFICINA // ESCOLHA O MODELO</span>
-            <strong id="menu-category-title">4 MODELOS PRÉ-MONTADOS</strong>
+            <span id="menu-banner-sub" class="banner-sub">ETAPA 1 / 8 // INÍCIO</span>
+            <strong id="menu-category-title">ESCOLHA O QUADRO</strong>
           </div>
-          <span id="menu-counter" class="menu-counter">1 / 4</span>
+          <span id="menu-counter" class="menu-counter">1 / 8</span>
         </div>
 
-        <!-- Breadcrumb / Botão Voltar (Usado no Modo Edição) -->
+        <!-- Breadcrumb / Botão Voltar (Usado no Modo Visão Livre / Modelos) -->
         <div id="submenu-nav" class="submenu-nav hidden">
           <button id="btn-back-categories" class="btn-back-cats">
             ← Voltar
@@ -231,11 +283,24 @@
         <!-- Conteúdo dinâmico do menu -->
         <div id="gta-menu-content" class="gta-menu-content"></div>
 
+        <!-- Rodapé fixo de navegação do Wizard (Passo Anterior / Próximo Passo) -->
+        <div id="wizard-footer-nav" class="wizard-footer-nav">
+          <button id="btn-wizard-prev" class="btn-wizard-prev">← Anterior</button>
+          <button id="btn-wizard-next" class="btn-wizard-next">Próximo: Garfo →</button>
+        </div>
+
+        <!-- Atalho discreto para Modelos Prontos -->
+        <div id="wizard-presets-hint" class="wizard-presets-hint">
+          <button id="btn-inline-presets" class="btn-inline-presets">
+            ⚡ Ou prefere começar de um modelo pronto?
+          </button>
+        </div>
+
         <!-- Painel de Atributos em Tempo Real -->
         <div class="gta-stats-box">
           <div class="stats-header">
-            <span>ÍNDICES DO MODELO ATUAL</span>
-            <span id="bike-weight-badge" class="weight-badge">8.4 kg</span>
+            <span>ÍNDICES DA MONTAGEM</span>
+            <span id="bike-weight-badge" class="weight-badge">0.9 kg</span>
           </div>
           <div class="stat-row">
             <span class="stat-name">Leveza (Peso)</span>
@@ -270,7 +335,7 @@
         </div>
       </aside>
 
-      <!-- VIEWPORT INTERATIVA DA BIKE COM FUNDO DE OFICINA BORRADO + SETAS DE MODELO PRÉ-FEITO -->
+      <!-- VIEWPORT INTERATIVA DA BIKE COM FUNDO DE OFICINA BORRADO -->
       <main class="bike-viewport" id="bike-viewport">
         <!-- CENÁRIO DE FUNDO DE OFICINA MECÂNICA / GARAGEM (MEIO BORRADO) -->
         <div class="workshop-blurred-backdrop" aria-hidden="true">
@@ -294,8 +359,11 @@
           <div class="shop-vignette"></div>
         </div>
 
-        <!-- BARRA SUPERIOR DO MODELO PRÉ-FEITO + BOTÃO RÁPIDO "EDITAR ESTE MODELO" -->
-        <div class="preset-model-banner" id="preset-model-banner">
+        <!-- BARRA MINIMALISTA DE PROGRESSO (8 ETAPAS: QUADRO → PEDAIS) -->
+        <div class="wizard-stepper-bar" id="wizard-stepper-bar"></div>
+
+        <!-- BARRA SUPERIOR DO MODELO PRÉ-FEITO (VISÍVEL APENAS NO MODO OPCIONAL "MODELOS PRONTOS") -->
+        <div class="preset-model-banner hidden" id="preset-model-banner">
           <div class="preset-model-header">
             <span class="preset-step-pill" id="preset-model-counter">MODELO PRÉ-MONTADO 1 / 4</span>
             <strong id="preset-model-name">EQUILIBRADO (MEIO TERMO)</strong>
@@ -304,19 +372,19 @@
           <div class="preset-banner-actions">
             <div class="preset-dots" id="preset-model-dots"></div>
             <button id="btn-banner-edit-model" class="btn-banner-edit">
-              🔧 Editar Este Modelo
+              🔧 Personalizar Peça por Peça
             </button>
           </div>
         </div>
 
-        <!-- SETA ESQUERDA (MODELO ANTERIOR) -->
-        <button id="btn-prev-model" class="model-cycle-arrow arrow-left" title="Modelo Pré-Feito Anterior">
+        <!-- SETA ESQUERDA (MODELO ANTERIOR — VISÍVEL APENAS NO MODO MODELOS PRONTOS) -->
+        <button id="btn-prev-model" class="model-cycle-arrow arrow-left hidden" title="Modelo Pré-Feito Anterior">
           <span class="arrow-symbol">❮</span>
           <span class="arrow-sub" id="prev-model-label">Confortável</span>
         </button>
 
-        <!-- SETA DIREITA (PRÓXIMO MODELO) -->
-        <button id="btn-next-model" class="model-cycle-arrow arrow-right" title="Próximo Modelo Pré-Feito">
+        <!-- SETA DIREITA (PRÓXIMO MODELO — VISÍVEL APENAS NO MODO MODELOS PRONTOS) -->
+        <button id="btn-next-model" class="model-cycle-arrow arrow-right hidden" title="Próximo Modelo Pré-Feito">
           <span class="arrow-symbol">❯</span>
           <span class="arrow-sub" id="next-model-label">Mais Leve</span>
         </button>
@@ -324,8 +392,8 @@
         <!-- Tooltip flutuante ao passar o mouse sobre uma peça -->
         <div id="part-hover-tooltip" class="part-tooltip hidden">
           <span class="tooltip-action">CLIQUE PARA EDITAR PEÇA NA OFICINA</span>
-          <strong id="tooltip-part-name">Quadro &amp; Pintura</strong>
-          <small id="tooltip-part-current">Carbon Aero • Vermelho Metálico</small>
+          <strong id="tooltip-part-name">Quadro</strong>
+          <small id="tooltip-part-current">S-Works Tarmac SL8 • Acabamento Original</small>
         </div>
 
         <!-- Palco com Zoom e Pan -->
@@ -458,12 +526,18 @@
             <span>📋</span> Pedidos &amp; Vendas (Chamados)
             <span id="admin-open-orders-badge" class="admin-tab-badge">0</span>
           </button>
+          <button id="btn-admin-tab-etl" class="admin-nav-tab">
+            <span>🧬</span> Data Lake &amp; ETL
+          </button>
         </div>
       </div>
 
       <div class="topbar-right">
         <button id="btn-open-new-part-modal" class="btn-finish-gta">
           + CADASTRAR NOVA PEÇA
+        </button>
+        <button id="btn-run-etl-topbar" class="btn-finish-gta hidden">
+          ⚡ RODAR PIPELINE ETL AGORA
         </button>
       </div>
     </header>
@@ -526,6 +600,39 @@
         </aside>
       </div>
     </div>
+
+    <!-- SUB-ABA 3 DO ADMIN: DATA LAKE & PIPELINE ETL MEDALLION (BRONZE -> SILVER -> GOLD -> DYNAMODB) -->
+    <div id="admin-pane-etl" class="admin-layout hidden">
+      <div class="admin-toolbar">
+        <!-- Fluxo Visual das Camadas Medallion (Clicáveis para Inspecionar) -->
+        <div class="etl-medallion-flow" id="etl-medallion-flow"></div>
+
+        <!-- Filtros / Sub-abas de Inspeção do Data Lake -->
+        <div class="admin-filters-bar">
+          <div class="admin-category-pills" id="etl-layer-tabs">
+            <button class="admin-cat-btn active" data-etl-view="bronze">🥉 Camada Bronze (Raw)</button>
+            <button class="admin-cat-btn" data-etl-view="silver">🥈 Camada Silver (Data Quality)</button>
+            <button class="admin-cat-btn" data-etl-view="gold">🥇 Camada Gold (Catálogo Master)</button>
+            <button class="admin-cat-btn" data-etl-view="sprites">⚓ Sprites HD &amp; Âncoras</button>
+            <button class="admin-cat-btn" data-etl-view="dropzone">📥 Ingerir Novo Quadro (CSV Dropzone)</button>
+            <button class="admin-cat-btn" data-etl-view="logs">📜 Terminal Logs &amp; Histórico</button>
+          </div>
+          <div class="etl-toolbar-actions">
+            <button id="btn-refresh-etl-status" class="btn-control-secondary">
+              🔄 Atualizar Camadas
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-content-split">
+        <!-- Inspetor Principal da Camada Selecionada -->
+        <div class="etl-inspector-panel" id="etl-inspector-panel"></div>
+
+        <!-- Painel Lateral de Controle do Pipeline & Métricas -->
+        <aside class="admin-spec-drawer" id="etl-control-drawer"></aside>
+      </div>
+    </div>
   </section>
 
   <!-- ================= MODAL DE CADASTRO DE NOVA PEÇA (ADMIN) ================= -->
@@ -544,13 +651,14 @@
           <label>
             <span>Categoria</span>
             <select id="np-category" required>
-              <option value="quadro">Quadro &amp; Garfo</option>
-              <option value="rodas">Rodas &amp; Aros</option>
-              <option value="pneus">Pneus</option>
-              <option value="guidao">Guidão &amp; Cockpit</option>
-              <option value="selim">Selim &amp; Canote</option>
-              <option value="transmissao">Transmissão &amp; Freios</option>
-              <option value="acessorios">Acessórios &amp; Kits</option>
+              <option value="quadro">1. Quadro</option>
+              <option value="garfo">2. Garfo</option>
+              <option value="guidao">3. Guidão &amp; Cockpit</option>
+              <option value="rodas">4. Rodas &amp; Pneus</option>
+              <option value="selim">5. Selim &amp; Canote</option>
+              <option value="transmissao">6. Grupo (Marchas / Corrente / STI)</option>
+              <option value="freios">7. Freios</option>
+              <option value="pedais">8. Pedais</option>
             </select>
           </label>
           <label>
@@ -649,6 +757,70 @@
     </div>
   </section>
 
+  <!-- ================= MODAL CLOUD AWS / LOCALSTACK & MULTI-TENANCY ================= -->
+  <section id="cloud-saas-modal" class="modal-overlay hidden" aria-hidden="true">
+    <div class="summary-container" style="max-width: 860px;">
+      <div class="summary-header">
+        <div>
+          <span class="shop-tag">INFRAESTRUTURA SERVERLESS // TERRAFORM + LOCALSTACK</span>
+          <h2>ARQUITETURA SAAS (AWS LAMBDA + DYNAMODB + S3 + SQS)</h2>
+        </div>
+        <button id="btn-close-cloud-modal" class="btn-icon-only">✕</button>
+      </div>
+
+      <div class="cloud-modal-body">
+        <div class="cloud-kpi-grid" id="cloud-kpi-grid"></div>
+
+        <div class="cloud-split-columns">
+          <!-- Coluna 1: Criar Nova Oficina (Multi-Tenant no DynamoDB) -->
+          <div class="cloud-box">
+            <h4>🏪 Cadastrar Nova Oficina Cliente (Multi-Tenant)</h4>
+            <p class="cloud-help-text">
+              Cada oficina possui seu próprio <code>tenantId</code> isolado nas tabelas do <strong>DynamoDB</strong> (catálogo próprio, garagem de clientes e fila de chamados <code>#OS</code>).
+            </p>
+            <form id="form-new-tenant" class="admin-form" style="padding: 0; gap: 0.65rem;">
+              <label>
+                <span>Nome da Oficina / Bike Shop</span>
+                <input type="text" id="nt-name" placeholder="Ex: Pedal Urbano Concept BH" required />
+              </label>
+              <div class="form-row-2">
+                <label>
+                  <span>Cidade / UF</span>
+                  <input type="text" id="nt-city" placeholder="Ex: Belo Horizonte, MG" required />
+                </label>
+                <label>
+                  <span>Plano SaaS</span>
+                  <select id="nt-plan">
+                    <option value="STARTER">STARTER (Até 50 bikes/mês)</option>
+                    <option value="PRO" selected>PRO (Ilimitado + S3 Specs)</option>
+                    <option value="ENTERPRISE">ENTERPRISE (Multi-Filial)</option>
+                  </select>
+                </label>
+              </div>
+              <button type="submit" class="btn-finish-gta" style="width: 100%; justify-content: center;">
+                + Provisionar Oficina no DynamoDB ✓
+              </button>
+            </form>
+          </div>
+
+          <!-- Coluna 2: Objetos no Bucket S3 & Fila SQS -->
+          <div class="cloud-box">
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+              <h4>🪣 Recibos &amp; Ordens de Serviço no S3 (<code>velocustom-saas-assets</code>)</h4>
+              <button id="btn-refresh-cloud-status" class="btn-saas-mini">🔄 Sincronizar</button>
+            </div>
+            <p class="cloud-help-text">
+              Quando um pedido é criado, a API envia uma mensagem para a fila <strong>SQS</strong>, que aciona a Lambda Worker (<code>velocustom-order-worker</code>) para dar baixa no estoque do DynamoDB e salvar o JSON da Ordem de Serviço no <strong>S3</strong>:
+            </p>
+            <div id="cloud-s3-list" class="cloud-s3-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="cloud-config.js"></script>
+  <script src="etl-catalog-data.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
